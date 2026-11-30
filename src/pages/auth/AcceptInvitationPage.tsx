@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
 import { AuthLayout } from '../../components/auth/AuthLayout'
 import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
@@ -17,6 +18,8 @@ export function AcceptInvitationPage() {
   const [errorMessage, setErrorMessage] = useState('')
   const [needsEmailVerification, setNeedsEmailVerification] = useState(false)
   const [isAccepting, setIsAccepting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
 
   const {
     register,
@@ -29,8 +32,6 @@ export function AcceptInvitationPage() {
   async function acceptAndRedirect() {
     const { error } = await authClient.organization.acceptInvitation({ invitationId: invitationId! })
     if (error) {
-      // Better Auth's own messages here are already user-facing: "Invitation
-      // not found", "You are not the recipient of the invitation", etc.
       setErrorMessage(error.message ?? 'Could not accept the invitation. Please try again.')
       return
     }
@@ -61,8 +62,6 @@ export function AcceptInvitationPage() {
         return
       }
       if (!data.token) {
-        // Email verification is required before sign-up establishes a session —
-        // accepting needs an authenticated session, so this can't proceed yet.
         setNeedsEmailVerification(true)
         return
       }
@@ -75,8 +74,8 @@ export function AcceptInvitationPage() {
   if (!invitationId) {
     return (
       <AuthLayout>
-        <h1 className="mb-2 text-lg font-semibold text-ink">Invitation not found</h1>
-        <p className="text-sm text-ink-2">This invitation link is missing its invitation ID.</p>
+        <h1 className="text-2xl font-bold text-ink">Invitation not found</h1>
+        <p className="mt-2 text-sm text-muted">This invitation link is missing its invitation ID.</p>
       </AuthLayout>
     )
   }
@@ -94,32 +93,46 @@ export function AcceptInvitationPage() {
   if (needsEmailVerification) {
     return (
       <AuthLayout>
-        <h1 className="mb-2 text-lg font-semibold text-ink">Verify your email</h1>
-        <p className="text-sm text-ink-2">
+        <h1 className="text-2xl font-bold text-ink">Verify your email</h1>
+        <p className="mt-2 text-sm text-muted">
           Check your inbox for a verification link, then open this invitation link again to finish joining.
         </p>
       </AuthLayout>
     )
   }
 
+  const eyeToggle = (show: boolean, toggle: (fn: (s: boolean) => boolean) => void) => (
+    <button
+      type="button"
+      tabIndex={-1}
+      onClick={() => toggle((s) => !s)}
+      className="text-muted hover:text-ink-2"
+      aria-label={show ? 'Hide password' : 'Show password'}
+    >
+      {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+    </button>
+  )
+
   return (
     <AuthLayout>
-      <h1 className="mb-2 text-lg font-semibold text-ink">Join your organization</h1>
+      <h1 className="text-2xl font-bold text-ink">Join your organization</h1>
+
       {errorMessage && (
-        <p className="mb-4 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">
+        <p className="mb-4 mt-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
           {errorMessage}
         </p>
       )}
+
       {session ? (
         <>
-          <p className="mb-6 text-sm text-muted">Signed in as {session.user.email}.</p>
-          <Button onClick={handleAcceptAsSignedInUser} isLoading={isAccepting}>
+          <p className="mb-6 mt-2 text-sm text-muted">Signed in as {session.user.email}.</p>
+          <Button onClick={handleAcceptAsSignedInUser} isLoading={isAccepting} className="h-11">
             Accept invitation
           </Button>
         </>
       ) : (
         <>
-          <p className="mb-6 text-sm text-muted">
+          <p className="mb-8 mt-1 text-sm text-muted">
             Create your account using the email address this invitation was sent to.
           </p>
           <form onSubmit={handleSubmit(onCreateAccountSubmit)}>
@@ -127,22 +140,33 @@ export function AcceptInvitationPage() {
               id="email"
               label="Email"
               type="email"
+              autoComplete="email"
+              placeholder="you@company.com"
+              className="h-11 bg-white"
               disabled={isSubmitting}
+              icon={<Mail className="h-4 w-4" />}
               errorMessage={errors.email?.message}
               {...register('email')}
             />
             <FormInput
               id="fullName"
               label="Your full name"
+              autoComplete="name"
+              className="h-11 bg-white"
               disabled={isSubmitting}
+              icon={<User className="h-4 w-4" />}
               errorMessage={errors.fullName?.message}
               {...register('fullName')}
             />
             <FormInput
               id="password"
               label="Password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              className="h-11 bg-white"
               disabled={isSubmitting}
+              icon={<Lock className="h-4 w-4" />}
+              rightElement={eyeToggle(showPassword, setShowPassword)}
               errorMessage={errors.password?.message}
               {...register('password')}
             />
@@ -152,12 +176,16 @@ export function AcceptInvitationPage() {
             <FormInput
               id="confirmPassword"
               label="Confirm password"
-              type="password"
+              type={showConfirm ? 'text' : 'password'}
+              autoComplete="new-password"
+              className="h-11 bg-white"
               disabled={isSubmitting}
+              icon={<Lock className="h-4 w-4" />}
+              rightElement={eyeToggle(showConfirm, setShowConfirm)}
               errorMessage={errors.confirmPassword?.message}
               {...register('confirmPassword')}
             />
-            <Button type="submit" isLoading={isSubmitting}>
+            <Button type="submit" isLoading={isSubmitting} className="h-11">
               Create account and join
             </Button>
           </form>

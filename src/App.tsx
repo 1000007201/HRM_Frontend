@@ -29,7 +29,6 @@ import { HrDayViewPage } from './pages/attendance/HrDayViewPage'
 import { AttendanceApprovalsPage } from './pages/attendance/AttendanceApprovalsPage'
 import { AttendanceSettingsPage } from './pages/attendance/AttendanceSettingsPage'
 import { MyExpensesPage } from './pages/expenses/MyExpensesPage'
-import { RaiseExpensePage } from './pages/expenses/RaiseExpensePage'
 import { ExpenseDetailPage } from './pages/expenses/ExpenseDetailPage'
 import { ExpenseApprovalsPage } from './pages/expenses/ExpenseApprovalsPage'
 import { AdminExpensesPage } from './pages/expenses/AdminExpensesPage'
@@ -67,7 +66,7 @@ function App() {
             <Route path="/attendance/approvals" element={<AttendanceApprovalsPage />} />
             <Route path="/attendance/settings" element={<AttendanceSettingsPage />} />
             <Route path="/expenses" element={<MyExpensesPage />} />
-            <Route path="/expenses/new" element={<RaiseExpensePage />} />
+            <Route path="/expenses/new" element={<Navigate to="/expenses?new=1" replace />} />
             <Route path="/expenses/manager-approvals" element={<ExpenseApprovalsPage />} />
             <Route path="/expenses/admin" element={<AdminExpensesPage />} />
             <Route path="/expenses/types" element={<ExpenseTypesPage />} />

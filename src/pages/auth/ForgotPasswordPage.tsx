@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { Mail } from 'lucide-react'
 import { AuthLayout } from '../../components/auth/AuthLayout'
 import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
@@ -33,11 +34,11 @@ export function ForgotPasswordPage() {
   if (status === 'success') {
     return (
       <AuthLayout>
-        <h1 className="mb-2 text-lg font-semibold text-ink">Check your email</h1>
-        <p className="text-sm text-ink-2">
+        <h1 className="text-2xl font-bold text-ink">Check your email</h1>
+        <p className="mt-2 text-sm text-muted">
           If an account with that email exists, we've sent a reset link.
         </p>
-        <Link to="/login" className="mt-4 block text-center text-sm text-primary hover:underline">
+        <Link to="/login" className="mt-6 block text-center text-sm font-medium text-primary hover:text-primary-hover">
           Back to sign in
         </Link>
       </AuthLayout>
@@ -46,34 +47,41 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <h1 className="mb-2 text-lg font-semibold text-ink">Forgot password</h1>
-      <p className="mb-6 text-sm text-muted">
+      <h1 className="text-2xl font-bold text-ink">Forgot password</h1>
+      <p className="mb-8 mt-1 text-sm text-muted">
         Enter your email and we'll send you a link to reset your password.
       </p>
+
       {status === 'rateLimited' && (
-        <p className="mb-4 rounded-md border border-warning bg-warning-bg px-3 py-2 text-sm text-ink-2">
+        <p className="mb-4 rounded-lg border border-warning bg-warning-bg px-3 py-2.5 text-sm text-ink-2">
           Too many attempts. Please wait a moment and try again.
         </p>
       )}
       {status === 'networkError' && (
-        <p className="mb-4 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">
+        <p className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
           Could not reach the server. Check your connection and try again.
         </p>
       )}
+
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormInput
           id="email"
           label="Email"
           type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Mail className="h-4 w-4" />}
           errorMessage={errors.email?.message}
           {...register('email')}
         />
-        <Button type="submit" isLoading={isSubmitting}>
+        <Button type="submit" isLoading={isSubmitting} className="h-11">
           Send reset link
         </Button>
       </form>
-      <Link to="/login" className="mt-4 block text-center text-sm text-primary hover:underline">
+
+      <Link to="/login" className="mt-6 block text-center text-sm font-medium text-primary hover:text-primary-hover">
         Back to sign in
       </Link>
     </AuthLayout>

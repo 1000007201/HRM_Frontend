@@ -48,6 +48,14 @@ body {
   background-color: var(--color-canvas);
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px white inset;
+  -webkit-text-fill-color: var(--color-ink-2);
+  caret-color: var(--color-ink-2);
+}
+
 /* Top-down org chart connectors (classic CSS3 tree-chart pattern). Needs
    :first-child/:last-child/:only-child + ::before/::after border tricks that
    don't map cleanly onto Tailwind utility classes, hence real CSS here. Only

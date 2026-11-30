@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { Clock, Calendar, FileCheck, Minus, Plus } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
-import { FormInput } from '../../components/ui/FormInput'
 import { LoadingState } from '../../components/ui/Spinner'
 import { errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
@@ -10,6 +10,56 @@ import { useAttendanceSettings, useUpdateAttendanceSettings } from '../../featur
 import { attendanceSettingsFormSchema, type AttendanceSettingsFormValues } from '../../features/attendance/validation'
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
+
+function formatDuration(totalMinutes: number): string {
+  const h = Math.floor(totalMinutes / 60)
+  const m = totalMinutes % 60
+  return m > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${h}h`
+}
+
+function DurationInput({
+  label,
+  hours,
+  minutes,
+  onStep,
+  disabled,
+}: {
+  label: string
+  hours: number
+  minutes: number
+  onStep: (deltaMinutes: number) => void
+  disabled?: boolean
+}) {
+  const totalMinutes = hours * 60 + minutes
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium text-ink-2">{label}</p>
+      <div className={`inline-flex items-center rounded-lg border border-border bg-white ${disabled ? 'opacity-50' : ''}`}>
+        <button
+          type="button"
+          disabled={disabled || totalMinutes <= 0}
+          onClick={() => onStep(-15)}
+          className="rounded-l-lg px-2.5 py-2 text-muted transition-colors hover:bg-row-hover hover:text-ink-2 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+          aria-label={`Decrease ${label} by 15 minutes`}
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <span className="min-w-[6rem] border-x border-border px-3 py-2 text-center text-sm font-semibold tabular-nums text-ink">
+          {hours}h {String(minutes).padStart(2, '0')}m
+        </span>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onStep(15)}
+          className="rounded-r-lg px-2.5 py-2 text-muted transition-colors hover:bg-row-hover hover:text-ink-2 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+          aria-label={`Increase ${label} by 15 minutes`}
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  )
+}
 
 function WeekOffSelector({
   value,
@@ -35,10 +85,10 @@ function WeekOffSelector({
             type="button"
             disabled={disabled}
             onClick={() => toggle(index)}
-            className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
               selected
                 ? 'border-primary bg-primary text-white'
-                : 'border-border bg-canvas text-ink-2 hover:bg-row-hover'
+                : 'border-border bg-white text-ink-2 hover:bg-row-hover'
             } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             {label}
@@ -49,28 +99,100 @@ function WeekOffSelector({
   )
 }
 
-function ToggleField({
-  label,
-  checked,
-  onChange,
-  disabled,
+function ThresholdScale({ halfDayMinutes, fullDayMinutes }: { halfDayMinutes: number; fullDayMinutes: number }) {
+  return (
+    <div className="mt-4 flex items-stretch gap-px overflow-hidden rounded-lg text-xs font-medium">
+      <div className="flex flex-1 flex-col items-center justify-center bg-error-bg/70 px-2 py-2 text-error">
+        <span>Absent</span>
+        <span className="mt-0.5 text-[10px] font-normal opacity-70">&lt; {formatDuration(halfDayMinutes)}</span>
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center bg-warning-bg/70 px-2 py-2 text-warning">
+        <span>Half day</span>
+        <span className="mt-0.5 text-[10px] font-normal opacity-70">&ge; {formatDuration(halfDayMinutes)}</span>
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center bg-success-bg/70 px-2 py-2 text-success">
+        <span>Full day</span>
+        <span className="mt-0.5 text-[10px] font-normal opacity-70">&ge; {formatDuration(fullDayMinutes)}</span>
+      </div>
+    </div>
+  )
+}
+
+function PolicySummary({ values }: { values: AttendanceSettingsFormValues }) {
+  const workingDays = DAY_LABELS.filter((_, i) => !values.weekOffDays.includes(i))
+  const offDays = values.weekOffDays.map((i) => DAY_LABELS[i])
+
+  const fullMins = values.fullDayHours * 60 + values.fullDayMinutes
+  const halfMins = values.halfDayHours * 60 + values.halfDayMinutes
+
+  return (
+    <div className="rounded-xl border border-border bg-white p-5">
+      <h3 className="mb-4 text-sm font-semibold text-ink">Your attendance policy</h3>
+      <div className="space-y-4 text-sm">
+        <div>
+          <p className="font-medium text-ink">Working days</p>
+          <p className="mt-0.5 text-ink-2">
+            {workingDays.join(', ')}
+            {offDays.length > 0 && <span className="text-muted"> ({offDays.join(', ')} off)</span>}
+          </p>
+        </div>
+        <div>
+          <p className="font-medium text-ink">Thresholds</p>
+          <p className="mt-0.5 text-ink-2">
+            Full day: {formatDuration(fullMins)} &middot; Half day: {formatDuration(halfMins)}
+            {halfMins > 0 && <span className="text-muted"> &middot; Below {formatDuration(halfMins)}: Absent</span>}
+          </p>
+        </div>
+        <div>
+          <p className="font-medium text-ink">Regularization</p>
+          <p className="mt-0.5 text-ink-2">
+            {values.allowRegularization ? (
+              <>
+                Allowed
+                {values.maxRegularizationsPerMonth != null
+                  ? `, up to ${values.maxRegularizationsPerMonth}/month`
+                  : ', no monthly limit'}
+                {values.regularizationWindowDays != null
+                  ? `, within ${values.regularizationWindowDays} days`
+                  : ', no time limit'}
+              </>
+            ) : (
+              'Not allowed'
+            )}
+          </p>
+        </div>
+      </div>
+      <p className="mt-4 border-t border-border pt-3 text-xs text-muted">
+        Changes apply to future attendance — past records aren't recalculated.
+      </p>
+    </div>
+  )
+}
+
+function SectionCard({
+  icon: Icon,
+  title,
+  description,
+  children,
 }: {
-  label: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-  disabled?: boolean
+  icon: typeof Clock
+  title: string
+  description: string
+  children: React.ReactNode
 }) {
   return (
-    <label className={`flex items-center gap-2 py-1.5 text-sm text-ink-2 ${disabled ? 'opacity-50' : ''}`}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-accent/20"
-      />
-      {label}
-    </label>
+    <div className="rounded-xl border border-border bg-white p-5">
+      <div className="mb-4 flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-canvas">
+          <Icon className="h-4.5 w-4.5 text-primary" />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold text-ink">{title}</h2>
+          <p className="mt-0.5 text-xs text-muted">{description}</p>
+        </div>
+      </div>
+      {children}
+    </div>
   )
 }
 
@@ -78,15 +200,15 @@ function AttendanceSettingsForm() {
   const { data, isPending, isError, error } = useAttendanceSettings()
   const updateSettings = useUpdateAttendanceSettings()
   const [serverError, setServerError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [showToast, setShowToast] = useState(false)
 
   const {
-    register,
     handleSubmit,
     watch,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    register,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<AttendanceSettingsFormValues>({
     resolver: zodResolver(attendanceSettingsFormSchema),
     defaultValues: {
@@ -117,21 +239,34 @@ function AttendanceSettingsForm() {
     }
   }, [data, reset])
 
-  const allowRegularization = watch('allowRegularization')
+  useEffect(() => {
+    if (!showToast) return
+    const timer = setTimeout(() => setShowToast(false), 3000)
+    return () => clearTimeout(timer)
+  }, [showToast])
 
-  async function handleFormSubmit(values: AttendanceSettingsFormValues) {
+  const values = watch()
+  const allowRegularization = values.allowRegularization
+
+  function stepDuration(hoursField: 'fullDayHours' | 'halfDayHours', minutesField: 'fullDayMinutes' | 'halfDayMinutes', delta: number) {
+    const current = values[hoursField] * 60 + values[minutesField]
+    const next = Math.max(0, current + delta)
+    setValue(hoursField, Math.floor(next / 60), { shouldDirty: true })
+    setValue(minutesField, next % 60, { shouldDirty: true })
+  }
+
+  async function handleFormSubmit(formValues: AttendanceSettingsFormValues) {
     setServerError('')
-    setSaved(false)
     try {
       await updateSettings.mutateAsync({
-        fullDayMinutes: values.fullDayHours * 60 + values.fullDayMinutes,
-        halfDayMinutes: values.halfDayHours * 60 + values.halfDayMinutes,
-        weekOffDays: values.weekOffDays,
-        allowRegularization: values.allowRegularization,
-        maxRegularizationsPerMonth: values.allowRegularization ? values.maxRegularizationsPerMonth : null,
-        regularizationWindowDays: values.allowRegularization ? values.regularizationWindowDays : null,
+        fullDayMinutes: formValues.fullDayHours * 60 + formValues.fullDayMinutes,
+        halfDayMinutes: formValues.halfDayHours * 60 + formValues.halfDayMinutes,
+        weekOffDays: formValues.weekOffDays,
+        allowRegularization: formValues.allowRegularization,
+        maxRegularizationsPerMonth: formValues.allowRegularization ? formValues.maxRegularizationsPerMonth : null,
+        regularizationWindowDays: formValues.allowRegularization ? formValues.regularizationWindowDays : null,
       })
-      setSaved(true)
+      setShowToast(true)
     } catch (submitError) {
       setServerError(errorMessage(submitError, 'Could not save attendance settings. Please try again.'))
     }
@@ -143,122 +278,152 @@ function AttendanceSettingsForm() {
     return <p className="text-sm text-error">{errorMessage(error, 'Could not load attendance settings.')}</p>
   }
 
+  const fullDayTotalMinutes = values.fullDayHours * 60 + values.fullDayMinutes
+  const halfDayTotalMinutes = values.halfDayHours * 60 + values.halfDayMinutes
+
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="max-w-lg">
+    <form onSubmit={handleSubmit(handleFormSubmit)}>
       {serverError && (
-        <p className="mb-4 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">{serverError}</p>
-      )}
-      {saved && !serverError && (
-        <p className="mb-4 rounded-md border border-success bg-success-bg px-3 py-2 text-sm text-ink-2">
-          Attendance settings saved. Changes apply to future calculations only.
-        </p>
+        <p className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">{serverError}</p>
       )}
 
-      <section className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold text-ink">Working hours</h2>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="mb-2 text-sm text-ink-2">Full day</p>
-            <div className="flex items-center gap-2">
-              <FormInput
-                id="fullDayHours"
-                label="Hours"
-                type="number"
-                min={0}
-                max={23}
-                {...register('fullDayHours', { valueAsNumber: true })}
-                errorMessage={errors.fullDayHours?.message}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]">
+        {/* Left — settings cards */}
+        <div className="space-y-6">
+          <SectionCard icon={Clock} title="Working hours" description="Minimum hours for a full or half day to be counted.">
+            <div className="flex flex-wrap gap-6">
+              <DurationInput
+                label="Full day threshold"
+                hours={values.fullDayHours}
+                minutes={values.fullDayMinutes}
+                onStep={(d) => stepDuration('fullDayHours', 'fullDayMinutes', d)}
               />
-              <FormInput
-                id="fullDayMinutes"
-                label="Min"
-                type="number"
-                min={0}
-                max={59}
-                {...register('fullDayMinutes', { valueAsNumber: true })}
-                errorMessage={errors.fullDayMinutes?.message}
+              <DurationInput
+                label="Half day threshold"
+                hours={values.halfDayHours}
+                minutes={values.halfDayMinutes}
+                onStep={(d) => stepDuration('halfDayHours', 'halfDayMinutes', d)}
               />
             </div>
-          </div>
-          <div>
-            <p className="mb-2 text-sm text-ink-2">Half day</p>
+            {errors.halfDayHours?.type === 'custom' && (
+              <p className="mt-2 text-sm text-error">{errors.halfDayHours.message}</p>
+            )}
+            <ThresholdScale halfDayMinutes={halfDayTotalMinutes} fullDayMinutes={fullDayTotalMinutes} />
+          </SectionCard>
+
+          <SectionCard icon={Calendar} title="Weekly offs" description="Days employees have off every week.">
+            <WeekOffSelector
+              value={values.weekOffDays}
+              onChange={(days) => setValue('weekOffDays', days, { shouldDirty: true })}
+            />
+            <p className="mt-2 text-xs text-muted">Also used when counting working days in leave requests.</p>
+          </SectionCard>
+
+          <SectionCard icon={FileCheck} title="Regularization" description="Allow employees to request corrections to their attendance.">
+            <label className="flex cursor-pointer items-center gap-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allowRegularization}
+                onClick={() => setValue('allowRegularization', !allowRegularization, { shouldDirty: true })}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  allowRegularization ? 'bg-primary' : 'bg-border'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    allowRegularization ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+              <span className="text-sm font-medium text-ink">
+                {allowRegularization ? 'Regularization enabled' : 'Regularization disabled'}
+              </span>
+            </label>
+
+            {allowRegularization && (
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="maxRegularizationsPerMonth" className="mb-1 block text-sm font-medium text-ink-2">
+                    Max requests / month
+                  </label>
+                  <input
+                    id="maxRegularizationsPerMonth"
+                    type="number"
+                    min={1}
+                    placeholder="Unlimited"
+                    className="w-full rounded-md border border-border bg-white px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                    {...register('maxRegularizationsPerMonth', {
+                      setValueAs: (v: string) => (v === '' ? null : Number(v)),
+                    })}
+                    value={values.maxRegularizationsPerMonth ?? ''}
+                  />
+                  <p className="mt-1 text-xs text-muted">Leave blank for no limit.</p>
+                  {errors.maxRegularizationsPerMonth && (
+                    <p className="mt-1 text-sm text-error">{errors.maxRegularizationsPerMonth.message}</p>
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="regularizationWindowDays" className="mb-1 block text-sm font-medium text-ink-2">
+                    Window (days)
+                  </label>
+                  <input
+                    id="regularizationWindowDays"
+                    type="number"
+                    min={1}
+                    placeholder="Unlimited"
+                    className="w-full rounded-md border border-border bg-white px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                    {...register('regularizationWindowDays', {
+                      setValueAs: (v: string) => (v === '' ? null : Number(v)),
+                    })}
+                    value={values.regularizationWindowDays ?? ''}
+                  />
+                  <p className="mt-1 text-xs text-muted">Leave blank for no limit.</p>
+                  {errors.regularizationWindowDays && (
+                    <p className="mt-1 text-sm text-error">{errors.regularizationWindowDays.message}</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </SectionCard>
+        </div>
+
+        {/* Right — policy summary (sticky) */}
+        <div className="lg:sticky lg:top-6">
+          <PolicySummary values={values} />
+        </div>
+      </div>
+
+      {/* Sticky unsaved-changes bar */}
+      {isDirty && (
+        <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-border bg-white/95 px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] backdrop-blur">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm text-ink-2">Unsaved changes</p>
             <div className="flex items-center gap-2">
-              <FormInput
-                id="halfDayHours"
-                label="Hours"
-                type="number"
-                min={0}
-                max={23}
-                {...register('halfDayHours', { valueAsNumber: true })}
-                errorMessage={errors.halfDayHours?.message}
-              />
-              <FormInput
-                id="halfDayMinutes"
-                label="Min"
-                type="number"
-                min={0}
-                max={59}
-                {...register('halfDayMinutes', { valueAsNumber: true })}
-                errorMessage={errors.halfDayMinutes?.message}
-              />
+              <button
+                type="button"
+                onClick={() => { if (data) { const s = data.settings; reset({ fullDayHours: Math.floor(s.fullDayMinutes / 60), fullDayMinutes: s.fullDayMinutes % 60, halfDayHours: Math.floor(s.halfDayMinutes / 60), halfDayMinutes: s.halfDayMinutes % 60, weekOffDays: s.weekOffDays, allowRegularization: s.allowRegularization, maxRegularizationsPerMonth: s.maxRegularizationsPerMonth, regularizationWindowDays: s.regularizationWindowDays }) } }}
+                className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-ink-2 hover:bg-row-hover"
+              >
+                Discard
+              </button>
+              <Button type="submit" fullWidth={false} isLoading={isSubmitting}>
+                Save changes
+              </Button>
             </div>
           </div>
         </div>
-        {errors.halfDayHours?.type === 'custom' && (
-          <p className="mt-1 text-sm text-error">{errors.halfDayHours.message}</p>
-        )}
-      </section>
+      )}
 
-      <section className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold text-ink">Weekly off days</h2>
-        <WeekOffSelector
-          value={watch('weekOffDays')}
-          onChange={(days) => setValue('weekOffDays', days)}
-        />
-      </section>
-
-      <section className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold text-ink">Regularization</h2>
-        <div className="rounded-md border border-border bg-canvas p-3">
-          <ToggleField
-            label="Allow employees to request attendance regularization"
-            checked={allowRegularization}
-            onChange={(checked) => setValue('allowRegularization', checked)}
-          />
+      {/* Success toast */}
+      {showToast && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-lg border border-success/20 bg-success-bg px-4 py-2.5 text-sm font-medium text-success shadow-lg">
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Settings saved
         </div>
-        {allowRegularization && (
-          <div className="mt-3 grid grid-cols-2 gap-4">
-            <FormInput
-              id="maxRegularizationsPerMonth"
-              label="Max requests / month"
-              type="number"
-              min={1}
-              placeholder="Unlimited"
-              {...register('maxRegularizationsPerMonth', {
-                setValueAs: (v: string) => (v === '' ? null : Number(v)),
-              })}
-              value={watch('maxRegularizationsPerMonth') ?? ''}
-              errorMessage={errors.maxRegularizationsPerMonth?.message}
-            />
-            <FormInput
-              id="regularizationWindowDays"
-              label="Window (days)"
-              type="number"
-              min={1}
-              placeholder="No limit"
-              {...register('regularizationWindowDays', {
-                setValueAs: (v: string) => (v === '' ? null : Number(v)),
-              })}
-              value={watch('regularizationWindowDays') ?? ''}
-              errorMessage={errors.regularizationWindowDays?.message}
-            />
-          </div>
-        )}
-      </section>
-
-      <Button type="submit" fullWidth={false} isLoading={isSubmitting}>
-        Save settings
-      </Button>
+      )}
     </form>
   )
 }
@@ -273,29 +438,103 @@ function AttendanceSettingsReadOnly() {
   }
 
   const s = data.settings
-  const fullDayLabel = `${Math.floor(s.fullDayMinutes / 60)}h ${s.fullDayMinutes % 60}m`
-  const halfDayLabel = `${Math.floor(s.halfDayMinutes / 60)}h ${s.halfDayMinutes % 60}m`
-  const weekOffLabel = s.weekOffDays.length > 0
-    ? s.weekOffDays.map((d) => DAY_LABELS[d]).join(', ')
-    : 'None'
+  const workingDays = DAY_LABELS.filter((_, i) => !s.weekOffDays.includes(i))
+  const offDays = s.weekOffDays.map((i) => DAY_LABELS[i])
 
   return (
-    <div className="max-w-lg space-y-4 text-sm text-ink-2">
-      <div>
-        <p className="font-medium text-ink">Working hours</p>
-        <p>Full day: {fullDayLabel} &middot; Half day: {halfDayLabel}</p>
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="space-y-6">
+        <SectionCard icon={Clock} title="Working hours" description="Minimum hours for a full or half day to be counted.">
+          <div className="flex flex-wrap gap-6">
+            <div>
+              <p className="mb-1.5 text-sm font-medium text-ink-2">Full day threshold</p>
+              <p className="text-sm font-semibold text-ink">{formatDuration(s.fullDayMinutes)}</p>
+            </div>
+            <div>
+              <p className="mb-1.5 text-sm font-medium text-ink-2">Half day threshold</p>
+              <p className="text-sm font-semibold text-ink">{formatDuration(s.halfDayMinutes)}</p>
+            </div>
+          </div>
+          <ThresholdScale halfDayMinutes={s.halfDayMinutes} fullDayMinutes={s.fullDayMinutes} />
+        </SectionCard>
+
+        <SectionCard icon={Calendar} title="Weekly offs" description="Days employees have off every week.">
+          <div className="flex flex-wrap gap-2">
+            {DAY_LABELS.map((label, index) => {
+              const isOff = s.weekOffDays.includes(index)
+              return (
+                <span
+                  key={index}
+                  className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
+                    isOff ? 'border-primary bg-primary text-white' : 'border-border bg-white text-ink-2'
+                  }`}
+                >
+                  {label}
+                </span>
+              )
+            })}
+          </div>
+        </SectionCard>
+
+        <SectionCard icon={FileCheck} title="Regularization" description="Allow employees to request corrections to their attendance.">
+          <p className="text-sm text-ink-2">
+            {s.allowRegularization ? (
+              <>
+                <span className="font-medium text-success">Enabled</span>
+                {s.maxRegularizationsPerMonth != null
+                  ? ` · Up to ${s.maxRegularizationsPerMonth} requests/month`
+                  : ' · No monthly limit'}
+                {s.regularizationWindowDays != null
+                  ? ` · Within ${s.regularizationWindowDays} days`
+                  : ' · No time limit'}
+              </>
+            ) : (
+              <span className="font-medium text-muted">Disabled</span>
+            )}
+          </p>
+        </SectionCard>
       </div>
-      <div>
-        <p className="font-medium text-ink">Weekly off</p>
-        <p>{weekOffLabel}</p>
-      </div>
-      <div>
-        <p className="font-medium text-ink">Regularization</p>
-        <p>
-          {s.allowRegularization ? 'Enabled' : 'Disabled'}
-          {s.allowRegularization && s.maxRegularizationsPerMonth != null && ` · Max ${s.maxRegularizationsPerMonth}/month`}
-          {s.allowRegularization && s.regularizationWindowDays != null && ` · Within ${s.regularizationWindowDays} days`}
-        </p>
+
+      <div className="lg:sticky lg:top-6">
+        <div className="rounded-xl border border-border bg-white p-5">
+          <h3 className="mb-4 text-sm font-semibold text-ink">Your attendance policy</h3>
+          <div className="space-y-4 text-sm">
+            <div>
+              <p className="font-medium text-ink">Working days</p>
+              <p className="mt-0.5 text-ink-2">
+                {workingDays.join(', ')}
+                {offDays.length > 0 && <span className="text-muted"> ({offDays.join(', ')} off)</span>}
+              </p>
+            </div>
+            <div>
+              <p className="font-medium text-ink">Thresholds</p>
+              <p className="mt-0.5 text-ink-2">
+                Full day: {formatDuration(s.fullDayMinutes)} &middot; Half day: {formatDuration(s.halfDayMinutes)}
+              </p>
+            </div>
+            <div>
+              <p className="font-medium text-ink">Regularization</p>
+              <p className="mt-0.5 text-ink-2">
+                {s.allowRegularization ? (
+                  <>
+                    Allowed
+                    {s.maxRegularizationsPerMonth != null
+                      ? `, up to ${s.maxRegularizationsPerMonth}/month`
+                      : ', no monthly limit'}
+                    {s.regularizationWindowDays != null
+                      ? `, within ${s.regularizationWindowDays} days`
+                      : ', no time limit'}
+                  </>
+                ) : (
+                  'Not allowed'
+                )}
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 border-t border-border pt-3 text-xs text-muted">
+            Changes apply to future attendance — past records aren't recalculated.
+          </p>
+        </div>
       </div>
     </div>
   )

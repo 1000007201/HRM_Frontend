@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { Building2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
 import { AuthLayout } from '../../components/auth/AuthLayout'
 import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
@@ -11,6 +12,8 @@ import { MAX_PASSWORD_LENGTH, registerCompanySchema, type RegisterCompanyFormVal
 export function RegisterCompanyPage() {
   const navigate = useNavigate()
   const [errorMessage, setErrorMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const {
     register,
     handleSubmit,
@@ -37,8 +40,6 @@ export function RegisterCompanyPage() {
         }),
       })
       if (response.ok) {
-        // This fetch bypasses authClient, so its reactive session state doesn't
-        // know about the new cookie yet — force it to refresh before routing in.
         await authClient.getSession()
         navigate('/dashboard', { replace: true })
         return
@@ -54,27 +55,49 @@ export function RegisterCompanyPage() {
     }
   }
 
+  const eyeToggle = (show: boolean, toggle: (fn: (s: boolean) => boolean) => void) => (
+    <button
+      type="button"
+      tabIndex={-1}
+      onClick={() => toggle((s) => !s)}
+      className="text-muted hover:text-ink-2"
+      aria-label={show ? 'Hide password' : 'Show password'}
+    >
+      {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+    </button>
+  )
+
   return (
     <AuthLayout>
-      <h1 className="mb-2 text-lg font-semibold text-ink">Register your company</h1>
-      <p className="mb-6 text-sm text-muted">Internal/dev-only for now — public sign-up is disabled.</p>
+      <h1 className="text-2xl font-bold text-ink">Register your company</h1>
+      <p className="mb-8 mt-1 text-sm text-muted">Set up your organization on HRM Portal.</p>
+
       {errorMessage && (
-        <p className="mb-4 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">
+        <p className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
           {errorMessage}
         </p>
       )}
+
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormInput
           id="companyName"
           label="Company name"
+          autoComplete="organization"
+          placeholder="Acme Pvt. Ltd."
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Building2 className="h-4 w-4" />}
           errorMessage={errors.companyName?.message}
           {...register('companyName')}
         />
         <FormInput
           id="fullName"
           label="Your full name"
+          autoComplete="name"
+          placeholder="Rahul Sharma"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<User className="h-4 w-4" />}
           errorMessage={errors.fullName?.message}
           {...register('fullName')}
         />
@@ -82,15 +105,23 @@ export function RegisterCompanyPage() {
           id="email"
           label="Email"
           type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Mail className="h-4 w-4" />}
           errorMessage={errors.email?.message}
           {...register('email')}
         />
         <FormInput
           id="password"
           label="Password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Lock className="h-4 w-4" />}
+          rightElement={eyeToggle(showPassword, setShowPassword)}
           errorMessage={errors.password?.message}
           {...register('password')}
         />
@@ -100,15 +131,26 @@ export function RegisterCompanyPage() {
         <FormInput
           id="confirmPassword"
           label="Confirm password"
-          type="password"
+          type={showConfirm ? 'text' : 'password'}
+          autoComplete="new-password"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Lock className="h-4 w-4" />}
+          rightElement={eyeToggle(showConfirm, setShowConfirm)}
           errorMessage={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <Button type="submit" isLoading={isSubmitting}>
+        <Button type="submit" isLoading={isSubmitting} className="h-11">
           Create company
         </Button>
       </form>
+
+      <p className="mt-6 text-center text-sm text-muted">
+        Already have an account?{' '}
+        <Link to="/login" className="font-medium text-primary hover:text-primary-hover">
+          Sign in
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

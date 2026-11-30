@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Eye, EyeOff, Lock } from 'lucide-react'
 import { AuthLayout } from '../../components/auth/AuthLayout'
 import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
@@ -17,6 +18,8 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
 
   const [status, setStatus] = useState<SubmitStatus>(tokenError === 'INVALID_TOKEN' ? 'invalidToken' : 'idle')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const {
     register,
     handleSubmit,
@@ -33,7 +36,6 @@ export function ResetPasswordPage() {
     try {
       const { error } = await authClient.resetPassword({ newPassword: values.newPassword, token: token! })
       if (!error) {
-        // Resetting revokes every session for this user — send them to sign in again, not into the app.
         navigate('/login', {
           replace: true,
           state: { message: 'Your password has been reset. Please sign in again.' },
@@ -41,7 +43,6 @@ export function ResetPasswordPage() {
       } else if (error.status === 429) {
         setStatus('rateLimited')
       } else {
-        // Any other server error here means the token is bad or expired.
         setStatus('invalidToken')
       }
     } catch {
@@ -52,9 +53,9 @@ export function ResetPasswordPage() {
   if (status === 'invalidToken') {
     return (
       <AuthLayout>
-        <h1 className="mb-2 text-lg font-semibold text-ink">Link expired</h1>
-        <p className="text-sm text-ink-2">This reset link is invalid or has expired.</p>
-        <Link to="/forgot-password" className="mt-4 block text-center text-sm text-primary hover:underline">
+        <h1 className="text-2xl font-bold text-ink">Link expired</h1>
+        <p className="mt-2 text-sm text-muted">This reset link is invalid or has expired.</p>
+        <Link to="/forgot-password" className="mt-6 block text-center text-sm font-medium text-primary hover:text-primary-hover">
           Request a new link
         </Link>
       </AuthLayout>
@@ -63,23 +64,40 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <h1 className="mb-6 text-lg font-semibold text-ink">Reset password</h1>
+      <h1 className="text-2xl font-bold text-ink">Reset password</h1>
+      <p className="mb-8 mt-1 text-sm text-muted">Choose a new password for your account.</p>
+
       {status === 'rateLimited' && (
-        <p className="mb-4 rounded-md border border-warning bg-warning-bg px-3 py-2 text-sm text-ink-2">
+        <p className="mb-4 rounded-lg border border-warning bg-warning-bg px-3 py-2.5 text-sm text-ink-2">
           Too many attempts. Please wait a moment and try again.
         </p>
       )}
       {status === 'networkError' && (
-        <p className="mb-4 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">
+        <p className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
           Could not reach the server. Check your connection and try again.
         </p>
       )}
+
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormInput
           id="newPassword"
           label="New password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Lock className="h-4 w-4" />}
+          rightElement={
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowPassword((s) => !s)}
+              className="text-muted hover:text-ink-2"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
           errorMessage={errors.newPassword?.message}
           {...register('newPassword')}
         />
@@ -89,12 +107,26 @@ export function ResetPasswordPage() {
         <FormInput
           id="confirmPassword"
           label="Confirm password"
-          type="password"
+          type={showConfirm ? 'text' : 'password'}
+          autoComplete="new-password"
+          className="h-11 bg-white"
           disabled={isSubmitting}
+          icon={<Lock className="h-4 w-4" />}
+          rightElement={
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowConfirm((s) => !s)}
+              className="text-muted hover:text-ink-2"
+              aria-label={showConfirm ? 'Hide password' : 'Show password'}
+            >
+              {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
           errorMessage={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <Button type="submit" isLoading={isSubmitting}>
+        <Button type="submit" isLoading={isSubmitting} className="h-11">
           Reset password
         </Button>
       </form>

@@ -6,6 +6,7 @@ import {
   Bell,
   Building2,
   Calendar,
+  Check,
   CheckCircle,
   CheckSquare,
   ChevronLeft,
@@ -30,7 +31,7 @@ import {
 import { authClient } from '../../lib/auth-client'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import { usePendingManagerExpenses } from '../../features/expenses/hooks'
-import { useCheckIn, useCheckOut, useMyMonth } from '../../features/attendance/hooks'
+import { useAttendanceSettings, useCheckIn, useCheckOut, useMyMonth } from '../../features/attendance/hooks'
 import { formatClockTime, formatWorkedMinutes, todayDateKey, toMonthKey } from '../../features/attendance/display'
 import type { AttendanceStatus } from '../../features/attendance/types'
 import { errorMessage } from '../../lib/apiClient'
@@ -93,7 +94,6 @@ const SIDEBAR_ENTRIES: SidebarEntry[] = [
     label: 'Expenses',
     icon: Receipt,
     items: [
-      { to: '/expenses/new', label: 'Raise expense', icon: Receipt },
       { to: '/expenses', label: 'My expenses', icon: Wallet, end: true },
       { to: '/expenses/manager-approvals', label: 'Expense approvals', icon: CheckCircle, permission: 'approveExpenses' },
       { to: '/expenses/admin', label: 'Admin expenses', icon: Banknote, permission: 'manageEmployees' },
@@ -156,18 +156,38 @@ const NON_WORKING_STATUSES: Partial<Record<AttendanceStatus, true>> = {
 function CompactCheckIn() {
   const month = toMonthKey(new Date())
   const { data, isPending } = useMyMonth(month)
+  const { data: settingsData } = useAttendanceSettings()
   const checkIn = useCheckIn()
   const checkOut = useCheckOut()
   const [now, setNow] = useState(() => Date.now())
+  const [showPopover, setShowPopover] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const confirmRef = useRef<HTMLDivElement>(null)
+  const [stateAnnounce, setStateAnnounce] = useState('')
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
 
-  if (isPending) {
-    return <Spinner size="sm" />
-  }
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) setShowPopover(false)
+      if (confirmRef.current && !confirmRef.current.contains(event.target as Node)) setShowConfirm(false)
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') { setShowPopover(false); setShowConfirm(false) }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [])
+
+  if (isPending) return <Spinner size="sm" />
 
   const today = data?.days.find((day) => day.date === todayDateKey())
   if (!today) return null
@@ -175,60 +195,183 @@ function CompactCheckIn() {
   const isNonWorking = today.status !== null && NON_WORKING_STATUSES[today.status]
   if (isNonWorking) return null
 
+  const expectedMinutes = settingsData?.settings?.fullDayMinutes ?? null
   const activeMutation = checkOut.isPending || checkOut.isError ? checkOut : checkIn
-  const punchError = activeMutation.isError
-    ? errorMessage(activeMutation.error, 'Failed')
-    : ''
+  const punchError = activeMutation.isError ? errorMessage(activeMutation.error, 'Failed') : ''
 
+  // --- DONE state ---
   if (today.checkInAt && today.checkOutAt) {
     return (
-      <div className="flex items-center gap-2 rounded-full border border-border bg-success-bg/50 px-3 py-1">
-        <div className="h-2 w-2 rounded-full bg-success" />
-        <span className="text-xs font-medium text-success">Done · {formatWorkedMinutes(today.workedMinutes)}</span>
+      <div
+        className="flex h-[34px] items-center gap-1.5 rounded-full border border-border bg-canvas px-3 transition-all"
+        role="status"
+      >
+        <Check className="h-3.5 w-3.5 text-success" />
+        <span className="text-xs font-medium tabular-nums text-muted">
+          Done <span className="text-ink-2">· {formatWorkedMinutes(today.workedMinutes)}</span>
+        </span>
       </div>
     )
   }
 
+  // --- WORKING state ---
   if (today.checkInAt) {
     const elapsedSeconds = Math.max(0, Math.floor((now - new Date(today.checkInAt).getTime()) / 1000))
-    const hours = Math.floor(elapsedSeconds / 3600)
-    const minutes = Math.floor((elapsedSeconds % 3600) / 60)
+    const elapsedMinutes = Math.floor(elapsedSeconds / 60)
+    const hours = Math.floor(elapsedMinutes / 60)
+    const minutes = elapsedMinutes % 60
     const seconds = elapsedSeconds % 60
-    const elapsed = `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    const progressPercent = expectedMinutes && expectedMinutes > 0
+      ? Math.min(100, Math.round((elapsedMinutes / expectedMinutes) * 100))
+      : null
+    const workedLabel = `${hours}h ${String(minutes).padStart(2, '0')}m`
+
+    function handleCheckOut() {
+      setShowConfirm(false)
+      setShowPopover(false)
+      checkOut.mutate(undefined, {
+        onSuccess: () => setStateAnnounce('Checked out'),
+      })
+    }
 
     return (
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-2 rounded-full border border-success/20 bg-success-bg/50 px-3 py-1">
-          <div className="h-2 w-2 animate-pulse rounded-full bg-success" />
-          <span className="font-mono text-xs font-medium tabular-nums text-success">{elapsed}</span>
+      <div className="relative flex items-center gap-2">
+        <div className="relative flex h-[34px] items-center overflow-hidden rounded-full border border-success/20 bg-success-bg/40 transition-all">
+          {/* Progress line along bottom */}
+          {progressPercent !== null && (
+            <div className="absolute inset-x-0 bottom-0 h-[2px] bg-success/10">
+              <div
+                className={`h-full transition-all duration-1000 ${progressPercent >= 100 ? 'bg-success' : 'bg-success/50'}`}
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          )}
+
+          {/* Status / timer segment */}
+          <button
+            type="button"
+            onClick={() => { setShowPopover((p) => !p); setShowConfirm(false) }}
+            className="flex items-center gap-1.5 px-3 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 rounded-l-full"
+            aria-label={`Working for ${workedLabel}. Click for details.`}
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+            </span>
+            <span className="hidden text-xs font-medium text-success sm:inline">Working</span>
+            <span className="text-xs font-semibold tabular-nums text-success">
+              {workedLabel}
+            </span>
+            <span className="text-[10px] tabular-nums text-success/60">
+              :{String(seconds).padStart(2, '0')}
+            </span>
+          </button>
+
+          {/* Divider */}
+          <div className="h-4 w-px bg-success/20" />
+
+          {/* Check-out action segment */}
+          <div className="relative" ref={confirmRef}>
+            <button
+              type="button"
+              disabled={checkOut.isPending}
+              onClick={() => setShowConfirm((c) => !c)}
+              className="flex items-center gap-1 rounded-r-full px-2.5 py-1 text-xs font-medium text-success/70 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 disabled:opacity-50"
+              aria-label="Check out"
+            >
+              {checkOut.isPending ? <Spinner size="sm" /> : <LogOut className="h-3.5 w-3.5" />}
+            </button>
+
+            {/* Confirm popover */}
+            {showConfirm && (
+              <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-border bg-white p-3 shadow-lg">
+                <p className="mb-2 text-sm text-ink">
+                  Check out now? You've worked <span className="font-semibold">{workedLabel}</span>.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={checkOut.isPending}
+                    onClick={handleCheckOut}
+                    className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-50"
+                  >
+                    {checkOut.isPending ? 'Checking out…' : 'Confirm'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(false)}
+                    className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-ink-2 hover:bg-row-hover"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          disabled={checkOut.isPending}
-          onClick={() => checkOut.mutate()}
-          className="flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-xs font-medium text-ink-2 hover:bg-row-hover disabled:opacity-50"
-          title={`Checked in at ${formatClockTime(today.checkInAt)}`}
-        >
-          <LogOut className="h-3 w-3" />
-          <span className="hidden sm:inline">Out</span>
-        </button>
+
+        {/* Details popover */}
+        {showPopover && (
+          <div ref={popoverRef} className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-border bg-white p-4 shadow-lg">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-medium text-muted">Checked in</span>
+              <span className="text-sm font-medium text-ink">{formatClockTime(today.checkInAt)}</span>
+            </div>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-medium text-muted">Worked so far</span>
+              <span className="text-sm font-semibold tabular-nums text-ink">{workedLabel}</span>
+            </div>
+            {expectedMinutes && (
+              <>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted">Expected</span>
+                  <span className="text-sm text-ink-2">{formatWorkedMinutes(expectedMinutes)}</span>
+                </div>
+                <div className="mb-3 h-2 overflow-hidden rounded-full bg-border">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${progressPercent! >= 100 ? 'bg-success' : 'bg-primary/60'}`}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </>
+            )}
+            <button
+              type="button"
+              disabled={checkOut.isPending}
+              onClick={() => { setShowPopover(false); setShowConfirm(true) }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-ink-2 hover:bg-row-hover disabled:opacity-50"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Check out
+            </button>
+          </div>
+        )}
+
         {punchError && <span className="text-xs text-error">{punchError}</span>}
+        <span className="sr-only" aria-live="polite">{stateAnnounce}</span>
       </div>
     )
   }
 
+  // --- NOT CHECKED IN state ---
   return (
     <div className="flex items-center gap-2">
       <button
         type="button"
         disabled={checkIn.isPending}
-        onClick={() => checkIn.mutate()}
-        className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-50"
+        onClick={() => {
+          checkIn.mutate(undefined, {
+            onSuccess: () => setStateAnnounce('Checked in'),
+          })
+        }}
+        className="flex h-[34px] items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-white shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 disabled:opacity-50"
+        aria-label="Check in to start your day"
       >
-        <LogIn className="h-3 w-3" />
-        Check in
+        {checkIn.isPending ? <Spinner size="sm" /> : <LogIn className="h-3.5 w-3.5" />}
+        <span>Check in</span>
       </button>
       {punchError && <span className="text-xs text-error">{punchError}</span>}
+      <span className="sr-only" aria-live="polite">{stateAnnounce}</span>
     </div>
   )
 }
