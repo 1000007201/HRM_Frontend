@@ -44,6 +44,10 @@ export function getMyLeaveBalances() {
   return apiFetch<{ year: number; balances: LeaveBalance[] }>('/leave/balances/me')
 }
 
+export function getEmployeeLeaveBalances(employeeId: string) {
+  return apiFetch<{ year: number; balances: LeaveBalance[] }>(`/leave/balances/${employeeId}`)
+}
+
 export function createLeaveRequest(input: CreateLeaveRequestInput) {
   return apiFetch<{ leaveRequest: LeaveRequest }>('/leave/requests', {
     method: 'POST',

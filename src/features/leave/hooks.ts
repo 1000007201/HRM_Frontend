@@ -73,6 +73,13 @@ export function useMyLeaveBalances() {
   })
 }
 
+export function useEmployeeLeaveBalances(employeeId: string) {
+  return useQuery({
+    queryKey: ['leave', 'balances', employeeId],
+    queryFn: () => api.getEmployeeLeaveBalances(employeeId),
+  })
+}
+
 export function useMyLeaveRequests(status?: LeaveStatus) {
   return useQuery({
     queryKey: myRequestsKey(status),

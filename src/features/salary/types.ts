@@ -42,7 +42,7 @@ export interface CreateSalaryComponentInput {
   calcType: CalcType
   fixedAmount?: number
   percentage?: number
-  baseComponentId?: string
+  baseComponentId?: string | null
   sequence: number
 }
 

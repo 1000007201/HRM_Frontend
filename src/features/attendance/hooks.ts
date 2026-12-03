@@ -9,6 +9,13 @@ export function useMyMonth(month: string) {
   })
 }
 
+export function useEmployeeMonth(employeeId: string, month: string) {
+  return useQuery({
+    queryKey: ['attendance', employeeId, month],
+    queryFn: () => api.getEmployeeMonth(employeeId, month),
+  })
+}
+
 export function useOrgDay(date: string) {
   return useQuery({
     queryKey: ['attendance', 'org-day', date],

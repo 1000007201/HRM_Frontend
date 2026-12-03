@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { formatDate } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
 import { FormSelect } from '../../components/ui/FormSelect'
@@ -121,9 +122,9 @@ function RequestHistory() {
                   <tr key={leaveRequest.id} className="border-b border-border last:border-0 hover:bg-row-hover">
                     <td className="text-ink-2">{leaveRequest.leaveType.name}</td>
                     <td className="text-ink-2">
-                      {new Date(leaveRequest.startDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}
+                      {formatDate(leaveRequest.startDate)}
                       {leaveRequest.startDate !== leaveRequest.endDate &&
-                        ` – ${new Date(leaveRequest.endDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}`}
+                        ` – ${formatDate(leaveRequest.endDate)}`}
                       {leaveRequest.isHalfDay && ' (half-day)'}
                     </td>
                     <td className="text-ink-2">{leaveRequest.workingDays}</td>

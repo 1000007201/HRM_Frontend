@@ -35,8 +35,6 @@ export const salaryComponentFormSchema = z
       ctx.addIssue({ code: 'custom', path: ['fixedAmount'], message: 'Fixed amount is required' })
     }
     if (values.calcType === 'PERCENTAGE' && values.percentage === undefined) {
-      // An empty baseComponentId is a real answer here — "percentage of the
-      // annual CTC" — so only the percentage itself is required.
       ctx.addIssue({ code: 'custom', path: ['percentage'], message: 'Percentage is required' })
     }
   })

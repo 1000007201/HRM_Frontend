@@ -1,4 +1,5 @@
 import { ApiError } from '../../lib/apiClient'
+import { formatDate } from '../../lib/format'
 import { useApproveLeaveRequest, usePendingLeaveRequests, useRejectLeaveRequest } from '../../features/leave/hooks'
 import type { PendingLeaveRequest } from '../../features/leave/types'
 import { LoadingState } from '../../components/ui/Spinner'
@@ -13,8 +14,8 @@ function DecisionRow({ leaveRequest }: { leaveRequest: PendingLeaveRequest }) {
       <td className="py-2 text-ink-2">{leaveRequest.employee.fullName}</td>
       <td className="py-2 text-ink-2">{leaveRequest.leaveType.name}</td>
       <td className="py-2 text-ink-2">
-        {new Date(leaveRequest.startDate).toLocaleDateString()}
-        {leaveRequest.startDate !== leaveRequest.endDate && ` – ${new Date(leaveRequest.endDate).toLocaleDateString()}`}
+        {formatDate(leaveRequest.startDate)}
+        {leaveRequest.startDate !== leaveRequest.endDate && ` – ${formatDate(leaveRequest.endDate)}`}
         {leaveRequest.isHalfDay && ' (half-day)'}
       </td>
       <td className="py-2 text-ink-2">{leaveRequest.workingDays}</td>

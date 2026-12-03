@@ -1,5 +1,6 @@
 import { Button } from '../../components/ui/Button'
 import { ApiError, errorMessage } from '../../lib/apiClient'
+import { formatDate } from '../../lib/format'
 import { useCancelInvitation, useInvitations } from '../../features/employees/hooks'
 import { LoadingState } from '../../components/ui/Spinner'
 
@@ -39,7 +40,7 @@ export function PendingInvitationsPage() {
             <tr key={invitation.id} className="border-b border-border last:border-0 hover:bg-row-hover">
               <td className="py-2 text-ink-2">{invitation.email}</td>
               <td className="py-2 text-ink-2">{invitation.role ?? '—'}</td>
-              <td className="py-2 text-ink-2">{new Date(invitation.expiresAt).toLocaleDateString()}</td>
+              <td className="py-2 text-ink-2">{formatDate(invitation.expiresAt)}</td>
               <td className="py-2 text-right">
                 <Button
                   variant="secondary"

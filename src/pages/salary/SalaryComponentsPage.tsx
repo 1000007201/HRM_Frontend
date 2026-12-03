@@ -26,7 +26,7 @@ function toCreateInput(values: SalaryComponentFormValues) {
     percentage: values.calcType === 'PERCENTAGE' ? values.percentage : undefined,
     // An empty base is "percentage of the annual CTC" — the backend reads
     // that as a null baseComponentId, not as an empty string.
-    baseComponentId: values.calcType === 'PERCENTAGE' ? values.baseComponentId || undefined : undefined,
+    baseComponentId: values.calcType === 'PERCENTAGE' ? values.baseComponentId || null : undefined,
     sequence: values.sequence,
   }
 }
