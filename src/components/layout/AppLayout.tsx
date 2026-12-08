@@ -20,6 +20,8 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Monitor,
+  Moon,
   Receipt,
   Search,
   Settings,
@@ -29,6 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { authClient } from '../../lib/auth-client'
+import { useTheme, type Theme } from '../../lib/theme'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import { usePendingManagerExpenses } from '../../features/expenses/hooks'
 import { useAttendanceSettings, useCheckIn, useCheckOut, useMyMonth } from '../../features/attendance/hooks'
@@ -284,7 +287,7 @@ function CompactCheckIn() {
 
             {/* Confirm popover */}
             {showConfirm && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-border bg-white p-3 shadow-lg">
+              <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-border bg-panel p-3 shadow-lg">
                 <p className="mb-2 text-sm text-ink">
                   Check out now? You've worked <span className="font-semibold">{workedLabel}</span>.
                 </p>
@@ -293,7 +296,7 @@ function CompactCheckIn() {
                     type="button"
                     disabled={checkOut.isPending}
                     onClick={handleCheckOut}
-                    className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
                   >
                     {checkOut.isPending ? 'Checking out…' : 'Confirm'}
                   </button>
@@ -312,7 +315,7 @@ function CompactCheckIn() {
 
         {/* Details popover */}
         {showPopover && (
-          <div ref={popoverRef} className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-border bg-white p-4 shadow-lg">
+          <div ref={popoverRef} className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-border bg-panel p-4 shadow-lg">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-medium text-muted">Checked in</span>
               <span className="text-sm font-medium text-ink">{formatClockTime(today.checkInAt)}</span>
@@ -364,7 +367,7 @@ function CompactCheckIn() {
             onSuccess: () => setStateAnnounce('Checked in'),
           })
         }}
-        className="flex h-[34px] items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-white shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 disabled:opacity-50"
+        className="flex h-[34px] items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 disabled:opacity-50"
         aria-label="Check in to start your day"
       >
         {checkIn.isPending ? <Spinner size="sm" /> : <LogIn className="h-3.5 w-3.5" />}
@@ -372,6 +375,118 @@ function CompactCheckIn() {
       </button>
       {punchError && <span className="text-xs text-error">{punchError}</span>}
       <span className="sr-only" aria-live="polite">{stateAnnounce}</span>
+    </div>
+  )
+}
+
+const THEME_OPTIONS: { value: Theme; label: string; icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
+]
+
+
+function SidebarThemeSwitcher({ isCollapsed }: { isCollapsed: boolean }) {
+  const { theme, setTheme } = useTheme()
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const popoverRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!popoverOpen) return
+    function handleOutside(e: MouseEvent) {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) setPopoverOpen(false)
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') setPopoverOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [popoverOpen])
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    const values: Theme[] = ['light', 'dark', 'system']
+    const idx = values.indexOf(theme)
+    let next = -1
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % 3
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx + 2) % 3
+    if (next >= 0) { e.preventDefault(); setTheme(values[next]) }
+  }
+
+  function renderRadioGroup(orientation: 'horizontal' | 'vertical', onSelect?: () => void) {
+    return (
+      <div
+        role="radiogroup"
+        aria-label="Appearance"
+        onKeyDown={handleKeyDown}
+        className={orientation === 'horizontal'
+          ? 'flex gap-0.5 rounded-xl bg-sidebar-hover p-1'
+          : 'flex flex-col gap-0.5'}
+      >
+        {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
+          const selected = theme === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => { setTheme(value); onSelect?.() }}
+              className={orientation === 'horizontal'
+                ? `flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-medium transition-colors ${
+                    selected
+                      ? 'bg-active-pill-bg text-active-pill-ink shadow-sm'
+                      : 'text-muted hover:text-ink-2'
+                  }`
+                : `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
+                    selected
+                      ? 'bg-active-pill-bg font-medium text-active-pill-ink shadow-sm'
+                      : 'text-ink-2 hover:bg-sidebar-hover'
+                  }`}
+            >
+              <Icon className={orientation === 'horizontal' ? 'h-3.5 w-3.5' : 'h-4 w-4 shrink-0'} />
+              {label}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  if (isCollapsed) {
+    const CurrentIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor
+    return (
+      <div className="relative self-center" ref={popoverRef}>
+        <button
+          type="button"
+          onClick={() => setPopoverOpen((p) => !p)}
+          aria-label={`Appearance: ${theme}`}
+          className="flex w-10 items-center justify-center rounded-xl py-2 text-ink-2 transition-colors hover:bg-sidebar-hover"
+        >
+          <CurrentIcon className="h-4 w-4 shrink-0" />
+        </button>
+        {popoverOpen && (
+          <div className="absolute left-full top-0 z-20 ml-2 min-w-44 rounded-xl border border-border bg-panel p-2 shadow-lg">
+            <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              Appearance
+            </p>
+            {renderRadioGroup('vertical', () => setPopoverOpen(false))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="px-3">
+      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
+        Appearance
+      </p>
+      {renderRadioGroup('horizontal')}
     </div>
   )
 }
@@ -409,7 +524,7 @@ function AvatarMenu({
         {initials || '?'}
       </button>
       {isOpen && (
-        <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-border bg-white py-1 shadow-lg">
+        <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-border bg-panel py-1 shadow-lg">
           <div className="border-b border-border px-4 py-3">
             <p className="text-sm font-medium text-ink">{userName}</p>
             <p className="text-xs text-muted">{userEmail}</p>
@@ -575,12 +690,12 @@ export function AppLayout() {
       >
         <div className={`flex items-center gap-2.5 px-2 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
           {orgStatus === 'loaded' && orgMonogram && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-on-primary">
               {orgMonogram}
             </span>
           )}
           {!isSidebarCollapsed && (
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               {orgStatus === 'loaded' && (
                 <p className="truncate text-sm font-semibold text-ink">{organizationName}</p>
               )}
@@ -590,6 +705,14 @@ export function AppLayout() {
               <p className="text-[10px] font-medium uppercase tracking-wider text-muted">HRM</p>
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((current) => !current)}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sidebar-hover hover:text-ink-2"
+          >
+            {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
         </div>
         <nav className="flex flex-1 flex-col gap-1">
           {isSidebarCollapsed
@@ -652,17 +775,8 @@ export function AppLayout() {
                   </div>
                 )
               })}
+          <SidebarThemeSwitcher isCollapsed={isSidebarCollapsed} />
         </nav>
-        <button
-          type="button"
-          onClick={() => setIsSidebarCollapsed((current) => !current)}
-          aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`flex w-10 shrink-0 items-center justify-center rounded-xl py-2 text-ink-2 transition-colors hover:bg-sidebar-hover ${
-            isSidebarCollapsed ? 'self-center' : 'self-end'
-          }`}
-        >
-          {isSidebarCollapsed ? <ChevronRight className="h-4 w-4 shrink-0" /> : <ChevronLeft className="h-4 w-4 shrink-0" />}
-        </button>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-border bg-panel px-6 py-3">

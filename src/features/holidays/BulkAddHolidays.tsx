@@ -58,7 +58,7 @@ export function BulkAddHolidays({ year }: { year: number }) {
         value={text}
         placeholder={PLACEHOLDER}
         onChange={(event) => setText(event.target.value)}
-        className="w-full rounded-md border border-border bg-white px-3 py-2 font-mono text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+        className="w-full rounded-md border border-border bg-panel px-3 py-2 font-mono text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
       />
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -130,9 +130,9 @@ export function BulkAddHolidays({ year }: { year: number }) {
               {rowsOutsideYear} of these fall outside {year} — they'll be saved, but you'll need to switch year to see them.
             </p>
           )}
-          <div className="max-h-64 overflow-y-auto rounded-2xl border border-border bg-white">
+          <div className="max-h-64 overflow-y-auto rounded-2xl border border-border bg-panel">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-white">
+              <thead className="sticky top-0 bg-panel">
                 <tr className="border-b border-border text-xs text-muted">
                   <th className="px-3 py-2 font-medium">Date</th>
                   <th className="px-3 py-2 font-medium">Name</th>

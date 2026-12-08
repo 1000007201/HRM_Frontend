@@ -66,7 +66,7 @@ function AddHolidayForm() {
           id="holidayDate"
           label="Date"
           type="date"
-          className="bg-white"
+          className="bg-panel"
           disabled={isSubmitting}
           errorMessage={errors.date?.message}
           {...register('date')}
@@ -75,7 +75,7 @@ function AddHolidayForm() {
           id="holidayName"
           label="Name"
           placeholder="Republic Day"
-          className="bg-white"
+          className="bg-panel"
           disabled={isSubmitting}
           errorMessage={errors.name?.message}
           {...register('name')}
@@ -127,7 +127,7 @@ function HolidayList({ year, canManage }: { year: number; canManage: boolean }) 
               {monthHolidays.map((holiday) => (
                 <li
                   key={holiday.id}
-                  className="flex items-center gap-4 rounded-md border border-border bg-white px-4 py-2"
+                  className="flex items-center gap-4 rounded-md border border-border bg-panel px-4 py-2"
                 >
                   <span className="w-20 shrink-0 text-sm font-medium text-ink">
                     {dayFormatter.format(new Date(holiday.date))}
@@ -180,7 +180,7 @@ export function HolidaysPage() {
             id="holidayYear"
             value={year}
             onChange={(event) => setYear(Number(event.target.value))}
-            className="rounded-md border border-border bg-white px-3 py-2 text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="rounded-md border border-border bg-panel px-3 py-2 text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           >
             {SELECTABLE_YEARS.map((selectableYear) => (
               <option key={selectableYear} value={selectableYear}>

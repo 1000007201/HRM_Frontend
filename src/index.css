@@ -1,32 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  /* Coffee theme - core semantic tokens. This is the single place theme
-     colors are defined; components should reference these (bg-primary,
-     text-ink, border-border, ...) rather than raw hex. */
   --color-canvas: #fbfaf8;
   --color-panel: #ffffff;
   --color-border: #efeae4;
   --color-primary: #8a5d3b;
   --color-primary-hover: #754c2e;
   --color-accent: #e0a878;
-  /* Sidebar is its own warm peach surface, distinct from the white
-     panel/canvas — the active item is a white pill sitting on top of it. */
+  --color-on-primary: #ffffff;
   --color-sidebar: #f7e9d8;
   --color-sidebar-hover: #f2ddc4;
   --color-active-pill-bg: #ffffff;
-  /* Spec value #9a6a45 on this bg is ~3.85:1, short of AA (4.5:1) for 14px
-     text. Reusing --color-primary here hits ~4.7:1 while staying in the
-     same coffee family. */
   --color-active-pill-ink: var(--color-primary);
   --color-row-hover: #f5ece3;
 
   --color-ink: #3f3128;
   --color-ink-2: #6f6156;
-  /* Spec value #a89a8d on white is ~2.7:1 — muted is used as real label/
-     empty-state text everywhere (not just decorative), so that's a genuine
-     AA failure at normal text sizes, not a corner case. Darkened to ~4.8:1
-     while staying the lightest/warmest of the three text tones. */
   --color-muted: #7d7062;
 
   --color-success: #3f8f5b;
@@ -39,10 +28,49 @@
   --color-on-leave-bg: #efe7df;
   --color-neutral: #efeae4;
   --color-neutral-ink: #8a6f57;
-  /* Role pills (ADMIN/HR/MANAGER/EMPLOYEE) get their own bg so they read as
-     distinct from status pills even though the ink color is shared. */
   --color-role-pill-bg: #f1ece5;
+  --color-holiday: #6b5fa0;
+  --color-holiday-bg: #f0edf8;
+  --color-holiday-border: #9b8ec4;
 }
+
+/* ── Dark theme ─────────────────────────────────────────────────────── */
+
+.dark {
+  --color-canvas: #17120f;
+  --color-panel: #201a16;
+  --color-border: #3a312a;
+  --color-primary: #c8925f;
+  --color-primary-hover: #d6a273;
+  --color-accent: #e8b184;
+  --color-on-primary: #17120f;
+  --color-sidebar: #1c1612;
+  --color-sidebar-hover: #261f1a;
+  --color-active-pill-bg: rgba(232, 177, 132, 0.14);
+  --color-active-pill-ink: #e8b184;
+  --color-row-hover: #2a231e;
+
+  --color-ink: #f3ece6;
+  --color-ink-2: #cbbfb4;
+  --color-muted: #9a8c80;
+
+  --color-success: #5fb57e;
+  --color-success-bg: #1a2b20;
+  --color-warning: #d9a441;
+  --color-warning-bg: #2b2318;
+  --color-error: #e0705a;
+  --color-error-bg: #2d1c17;
+  --color-on-leave: #b39a85;
+  --color-on-leave-bg: #2a231e;
+  --color-neutral: #2a231e;
+  --color-neutral-ink: #b39a85;
+  --color-role-pill-bg: #2a231e;
+  --color-holiday: #b8aedb;
+  --color-holiday-bg: #1e1a2e;
+  --color-holiday-border: #6b5fa0;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
 
 body {
   background-color: var(--color-canvas);
@@ -51,96 +79,71 @@ body {
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px white inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-panel) inset;
   -webkit-text-fill-color: var(--color-ink-2);
   caret-color: var(--color-ink-2);
 }
 
-/* Top-down org chart connectors (classic CSS3 tree-chart pattern). Needs
-   :first-child/:last-child/:only-child + ::before/::after border tricks that
-   don't map cleanly onto Tailwind utility classes, hence real CSS here. Only
-   the outermost child <ul> per branch needs the "org-tree" class — nested
-   <ul>/<li> below it match via the descendant selectors regardless. */
-.org-tree,
-.org-tree ul {
-  display: flex;
-  justify-content: center;
-  padding-top: 1.25rem;
-  margin: 0;
-  position: relative;
+/* ── React Flow ─────────────────────────────────────────────────────── */
+
+.react-flow {
+  --xy-background-color: var(--color-canvas);
+  --xy-node-background-color: var(--color-panel);
+  --xy-node-border-radius: 0.75rem;
+  --xy-edge-stroke: #d9cfc4;
+  --xy-edge-stroke-width: 1.5px;
+  --xy-connectionline-stroke: var(--color-accent);
+
+  --xy-minimap-background-color: var(--color-panel);
+  --xy-minimap-mask-background-color: rgba(251, 250, 248, 0.7);
+
+  --xy-controls-button-background-color: var(--color-panel);
+  --xy-controls-button-background-color-hover: var(--color-row-hover);
+  --xy-controls-button-border-color: var(--color-border);
+  --xy-controls-button-color: var(--color-ink-2);
+  --xy-controls-button-color-hover: var(--color-primary);
+}
+.dark .react-flow {
+  --xy-edge-stroke: #3a312a;
+  --xy-minimap-mask-background-color: rgba(23, 18, 15, 0.7);
+}
+.react-flow__minimap {
+  background: var(--color-panel) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 0.75rem !important;
+}
+.react-flow__controls {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+  overflow: hidden;
+}
+.dark .react-flow__controls {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+}
+.react-flow__controls-button {
+  border-color: var(--color-border) !important;
+}
+.react-flow__attribution {
+  opacity: 0.3 !important;
+  font-size: 0.6rem !important;
 }
 
-.org-tree li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  list-style: none;
-  position: relative;
-  padding: 1.25rem 0.5rem 0 0.5rem;
-}
+/* ── Print: force light tokens so payslips print correctly ──────────── */
 
-.org-tree li::before,
-.org-tree li::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 50%;
-  width: 50%;
-  height: 1.25rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.org-tree li::after {
-  right: auto;
-  left: 50%;
-  border-left: 1px solid var(--color-border);
-}
-
-.org-tree li:only-child {
-  padding-top: 0;
-}
-
-.org-tree li:only-child::before,
-.org-tree li:only-child::after {
-  display: none;
-}
-
-.org-tree li:first-child::before,
-.org-tree li:last-child::after {
-  border: none;
-}
-
-.org-tree li:last-child::before {
-  border-right: 1px solid var(--color-border);
-  border-radius: 0 6px 0 0;
-}
-
-.org-tree li:first-child::after {
-  border-radius: 6px 0 0 0;
-}
-
-.org-tree ul::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 0;
-  height: 1.25rem;
-  border-left: 1px solid var(--color-border);
-}
-
-/* Independent root trees (no shared parent) still need every li flex-column
-   + centered so a card centers over its own subtree — but must not draw the
-   sibling bar / parent stub .org-tree normally adds. */
-.org-tree-root {
-  padding-top: 0;
-}
-
-.org-tree-root > li {
-  padding-top: 0;
-}
-
-.org-tree-root > li::before,
-.org-tree-root > li::after {
-  display: none;
+@media print {
+  html,
+  html.dark {
+    --color-canvas: #ffffff;
+    --color-panel: #ffffff;
+    --color-border: #efeae4;
+    --color-primary: #8a5d3b;
+    --color-on-primary: #ffffff;
+    --color-ink: #3f3128;
+    --color-ink-2: #6f6156;
+    --color-muted: #7d7062;
+    --color-success: #3f8f5b;
+    --color-warning: #c98a2e;
+    --color-error: #b4472e;
+  }
 }

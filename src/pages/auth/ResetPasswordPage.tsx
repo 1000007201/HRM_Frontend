@@ -84,7 +84,7 @@ export function ResetPasswordPage() {
           label="New password"
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Lock className="h-4 w-4" />}
           rightElement={
@@ -109,7 +109,7 @@ export function ResetPasswordPage() {
           label="Confirm password"
           type={showConfirm ? 'text' : 'password'}
           autoComplete="new-password"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Lock className="h-4 w-4" />}
           rightElement={

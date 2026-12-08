@@ -25,7 +25,7 @@ export function RegisterCompanyPage() {
   async function onSubmit(values: RegisterCompanyFormValues) {
     setErrorMessage('')
     try {
-      const response = await fetch(`${API_BASE_URL}/api/register-company`, {
+      const response = await fetch(`${API_BASE_URL}/register-company`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -84,7 +84,7 @@ export function RegisterCompanyPage() {
           label="Company name"
           autoComplete="organization"
           placeholder="Acme Pvt. Ltd."
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Building2 className="h-4 w-4" />}
           errorMessage={errors.companyName?.message}
@@ -95,7 +95,7 @@ export function RegisterCompanyPage() {
           label="Your full name"
           autoComplete="name"
           placeholder="Rahul Sharma"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<User className="h-4 w-4" />}
           errorMessage={errors.fullName?.message}
@@ -107,7 +107,7 @@ export function RegisterCompanyPage() {
           type="email"
           autoComplete="email"
           placeholder="you@company.com"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Mail className="h-4 w-4" />}
           errorMessage={errors.email?.message}
@@ -118,7 +118,7 @@ export function RegisterCompanyPage() {
           label="Password"
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Lock className="h-4 w-4" />}
           rightElement={eyeToggle(showPassword, setShowPassword)}
@@ -133,7 +133,7 @@ export function RegisterCompanyPage() {
           label="Confirm password"
           type={showConfirm ? 'text' : 'password'}
           autoComplete="new-password"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Lock className="h-4 w-4" />}
           rightElement={eyeToggle(showConfirm, setShowConfirm)}

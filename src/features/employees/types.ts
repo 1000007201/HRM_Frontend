@@ -144,5 +144,6 @@ export interface OrgChartNode {
   role: EmployeeRole
   designation: string | null
   hasPortalAccess: boolean
+  departmentName?: string | null
   reports: OrgChartNode[]
 }

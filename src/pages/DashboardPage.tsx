@@ -80,7 +80,7 @@ function KpiCard({
   return (
     <Link
       to={to}
-      className="rounded-xl border border-border bg-white p-4 transition-colors hover:shadow-sm hover:border-accent/30"
+      className="rounded-xl border border-border bg-panel p-4 transition-colors hover:shadow-sm hover:border-accent/30"
     >
       <div className="flex items-center gap-3">
         <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${colorClass}`}>
@@ -114,7 +114,7 @@ function UpcomingHolidays() {
   ])
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center gap-2">
         <Calendar className="h-4 w-4 text-muted" />
         <p className="text-sm font-medium text-ink">Upcoming holidays</p>
@@ -188,7 +188,7 @@ function NeedsAttentionCard() {
   const { items } = NeedsAttention()
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center gap-2">
         <AlertCircle className="h-4 w-4 text-warning" />
         <p className="text-sm font-medium text-ink">Needs your attention</p>
@@ -225,7 +225,7 @@ function OnLeaveToday() {
   const onLeave = (orgDay.data?.attendance ?? []).filter((entry) => entry.day.status === 'ON_LEAVE')
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center gap-2">
         <Users className="h-4 w-4 text-on-leave" />
         <p className="text-sm font-medium text-ink">On leave today</p>
@@ -267,7 +267,7 @@ function TodayAttendanceSnapshot() {
   const total = entries.length
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center gap-2">
         <Clock className="h-4 w-4 text-muted" />
         <p className="text-sm font-medium text-ink">Today's attendance</p>
@@ -321,7 +321,7 @@ function DepartmentHeadcount() {
   const maxCount = sorted.length > 0 ? sorted[0].employeeCount : 1
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center gap-2">
         <Users className="h-4 w-4 text-muted" />
         <p className="text-sm font-medium text-ink">Headcount by department</p>
@@ -356,7 +356,7 @@ function DepartmentHeadcount() {
 
 function QuickActions() {
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <p className="mb-3 text-sm font-medium text-ink">Quick actions</p>
       <div className="flex flex-wrap gap-2">
         <Link
@@ -391,7 +391,7 @@ function MyLeaveBalances() {
   const { data, isPending, isError } = useMyLeaveBalances()
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-medium text-ink">My leave balances</p>
         <Link to="/leave" className="text-xs font-medium text-primary hover:text-primary-hover">View all</Link>
@@ -427,7 +427,7 @@ function MyPendingRequests() {
   const count = data?.leaveRequests.length ?? 0
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-xl border border-border bg-panel p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-medium text-ink">My pending requests</p>
         <Link to="/leave" className="text-xs font-medium text-primary hover:text-primary-hover">View all</Link>

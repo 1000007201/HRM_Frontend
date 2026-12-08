@@ -21,8 +21,8 @@ export function Button({
 }: ButtonProps) {
   const variantClasses =
     variant === 'primary'
-      ? 'bg-primary text-white hover:bg-primary-hover'
-      : 'bg-white text-ink-2 border border-border hover:bg-row-hover'
+      ? 'bg-primary text-on-primary hover:bg-primary-hover'
+      : 'bg-panel text-ink-2 border border-border hover:bg-row-hover'
 
   return (
     <button
@@ -33,7 +33,7 @@ export function Button({
       {...buttonProps}
     >
       {isLoading && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
       )}
       {isLoading ? 'Processing...' : children}
     </button>

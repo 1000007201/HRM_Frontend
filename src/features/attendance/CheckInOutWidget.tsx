@@ -93,7 +93,7 @@ function statusPill(state: TodayState, nonWorkingReason?: string): { label: stri
     case 'not-working':
       return { label: nonWorkingReason ? 'Off' : 'Off', classes: 'bg-neutral text-neutral-ink' }
     case 'not-checked-in':
-      return { label: 'Not marked', classes: 'bg-white text-muted border border-border' }
+      return { label: 'Not marked', classes: 'bg-panel text-muted border border-border' }
     case 'working':
       return { label: 'Working', classes: 'bg-success-bg text-success' }
     case 'done':
@@ -111,7 +111,7 @@ export function CheckInOutWidget() {
 
   if (isPending) {
     return (
-      <div className="flex justify-center rounded-2xl border border-border bg-white p-5">
+      <div className="flex justify-center rounded-2xl border border-border bg-panel p-5">
         <Spinner size="sm" />
       </div>
     )
@@ -119,7 +119,7 @@ export function CheckInOutWidget() {
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-border bg-white p-5">
+      <div className="rounded-2xl border border-border bg-panel p-5">
         <p className="text-sm text-error">Could not load today's attendance.</p>
       </div>
     )
@@ -128,7 +128,7 @@ export function CheckInOutWidget() {
   const today = data.days.find((day) => day.date === todayDateKey())
   if (!today) {
     return (
-      <div className="rounded-2xl border border-border bg-white p-5">
+      <div className="rounded-2xl border border-border bg-panel p-5">
         <p className="text-sm text-muted">No attendance entry for today.</p>
       </div>
     )
@@ -152,7 +152,7 @@ export function CheckInOutWidget() {
   const firstName = getFirstName(session?.user?.name)
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-5">
+    <div className="rounded-2xl border border-border bg-panel p-5">
       <div className="mb-4 flex items-start justify-between">
         <div>
           <p className="text-sm text-ink-2">

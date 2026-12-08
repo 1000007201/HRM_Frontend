@@ -142,7 +142,7 @@ export function AcceptInvitationPage() {
               type="email"
               autoComplete="email"
               placeholder="you@company.com"
-              className="h-11 bg-white"
+              className="h-11 bg-panel"
               disabled={isSubmitting}
               icon={<Mail className="h-4 w-4" />}
               errorMessage={errors.email?.message}
@@ -152,7 +152,7 @@ export function AcceptInvitationPage() {
               id="fullName"
               label="Your full name"
               autoComplete="name"
-              className="h-11 bg-white"
+              className="h-11 bg-panel"
               disabled={isSubmitting}
               icon={<User className="h-4 w-4" />}
               errorMessage={errors.fullName?.message}
@@ -163,7 +163,7 @@ export function AcceptInvitationPage() {
               label="Password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              className="h-11 bg-white"
+              className="h-11 bg-panel"
               disabled={isSubmitting}
               icon={<Lock className="h-4 w-4" />}
               rightElement={eyeToggle(showPassword, setShowPassword)}
@@ -178,7 +178,7 @@ export function AcceptInvitationPage() {
               label="Confirm password"
               type={showConfirm ? 'text' : 'password'}
               autoComplete="new-password"
-              className="h-11 bg-white"
+              className="h-11 bg-panel"
               disabled={isSubmitting}
               icon={<Lock className="h-4 w-4" />}
               rightElement={eyeToggle(showConfirm, setShowConfirm)}

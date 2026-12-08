@@ -88,7 +88,7 @@ const SUMMARY_CHIPS: { key: keyof SummaryCounts; label: string; filterValue: Sta
   { key: 'ABSENT', label: 'Absent', filterValue: 'ABSENT', classes: 'bg-error-bg text-error border-error/20' },
   { key: 'ON_LEAVE', label: 'On leave', filterValue: 'ON_LEAVE', classes: 'bg-on-leave-bg text-on-leave border-on-leave/20' },
   { key: 'HOLIDAY_WEEKOFF', label: 'Holiday / Week off', filterValue: null, classes: 'bg-neutral text-neutral-ink border-border' },
-  { key: 'NOT_MARKED', label: 'Not marked', filterValue: 'NOT_MARKED', classes: 'bg-white text-muted border-border' },
+  { key: 'NOT_MARKED', label: 'Not marked', filterValue: 'NOT_MARKED', classes: 'bg-panel text-muted border-border' },
 ]
 
 function SummaryBar({
@@ -169,7 +169,7 @@ function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; da
             <FormSelect
               id={`status-${entry.employee.id}`}
               label="Status"
-              className="bg-white"
+              className="bg-panel"
               disabled={isSubmitting}
               errorMessage={errors.status?.message}
               {...register('status')}
@@ -185,7 +185,7 @@ function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; da
               id={`checkIn-${entry.employee.id}`}
               label="Check in"
               type="time"
-              className="bg-white"
+              className="bg-panel"
               disabled={isSubmitting}
               {...register('checkInTime')}
             />
@@ -193,14 +193,14 @@ function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; da
               id={`checkOut-${entry.employee.id}`}
               label="Check out"
               type="time"
-              className="bg-white"
+              className="bg-panel"
               disabled={isSubmitting}
               {...register('checkOutTime')}
             />
             <FormInput
               id={`note-${entry.employee.id}`}
               label="Note (optional)"
-              className="bg-white"
+              className="bg-panel"
               disabled={isSubmitting}
               {...register('note')}
             />
@@ -270,7 +270,7 @@ export function HrDayViewPage() {
             onChange={(event) => {
               if (event.target.value) setDateKey(event.target.value)
             }}
-            className="rounded-md border border-border bg-white px-2.5 py-1 text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="rounded-md border border-border bg-panel px-2.5 py-1 text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           <button
             type="button"
@@ -284,7 +284,7 @@ export function HrDayViewPage() {
             <button
               type="button"
               onClick={() => setDateKey(todayDateKey())}
-              className="ml-1 rounded-md border border-border bg-white px-2.5 py-1 text-sm font-medium text-primary hover:bg-row-hover"
+              className="ml-1 rounded-md border border-border bg-panel px-2.5 py-1 text-sm font-medium text-primary hover:bg-row-hover"
             >
               Today
             </button>
@@ -314,7 +314,7 @@ export function HrDayViewPage() {
                 placeholder="Search by name…"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="w-full rounded-md border border-border bg-white py-1 pl-8 pr-3 text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-md border border-border bg-panel py-1 pl-8 pr-3 text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
             {(searchQuery || statusFilter) && (

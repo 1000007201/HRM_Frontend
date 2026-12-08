@@ -108,7 +108,7 @@ function SummaryCards({ summary }: { summary: Summary }) {
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-xl border border-border bg-white p-4">
+        <div key={card.label} className="rounded-xl border border-border bg-panel p-4">
           <p className="text-xs text-muted">{card.label}</p>
           <p className={`mt-1 text-xl font-bold ${card.color}`}>{formatInr(card.amount)}</p>
           <p className="mt-0.5 text-xs text-muted">
@@ -193,7 +193,7 @@ function BillDropZone({ bills, onChange }: { bills: BillFile[]; onChange: (bills
             <li
               key={`${bill.file.name}-${index}`}
               className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
-                bill.error ? 'border-error/30 bg-error-bg/30' : 'border-border bg-white'
+                bill.error ? 'border-error/30 bg-error-bg/30' : 'border-border bg-panel'
               }`}
             >
               {bill.preview ? (
@@ -605,8 +605,8 @@ export function MyExpensesPage() {
                 onClick={() => setStatusFilter(opt.value)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   statusFilter === opt.value
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-border bg-white text-ink-2 hover:bg-row-hover'
+                    ? 'border-primary bg-primary text-on-primary'
+                    : 'border-border bg-panel text-ink-2 hover:bg-row-hover'
                 }`}
               >
                 {opt.label}
@@ -615,7 +615,7 @@ export function MyExpensesPage() {
           </div>
 
           {filteredExpenses.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-white py-12">
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-panel py-12">
               <Image className="h-8 w-8 text-muted" />
               <p className="text-sm text-muted">
                 {statusFilter === 'ALL' ? 'No expenses yet. Raise your first expense above.' : 'No expenses in this category.'}

@@ -76,7 +76,7 @@ function RequestHistory() {
             type="button"
             onClick={() => setStatusFilter(undefined)}
             className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
-              statusFilter === undefined ? 'bg-primary text-white' : 'bg-canvas text-ink-2 hover:bg-row-hover'
+              statusFilter === undefined ? 'bg-primary text-on-primary' : 'bg-canvas text-ink-2 hover:bg-row-hover'
             }`}
           >
             All
@@ -87,7 +87,7 @@ function RequestHistory() {
               type="button"
               onClick={() => setStatusFilter(status)}
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                statusFilter === status ? 'bg-primary text-white' : 'bg-canvas text-ink-2 hover:bg-row-hover'
+                statusFilter === status ? 'bg-primary text-on-primary' : 'bg-canvas text-ink-2 hover:bg-row-hover'
               }`}
             >
               {STATUS_LABELS[status]}

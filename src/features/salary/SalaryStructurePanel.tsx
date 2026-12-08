@@ -56,7 +56,7 @@ function StructureHistory({ employeeId }: { employeeId: string }) {
   return (
     <div className="flex flex-col gap-2">
       {pastStructures.map((structure) => (
-        <details key={structure.id} className="rounded-md border border-border bg-white px-4 py-2">
+        <details key={structure.id} className="rounded-md border border-border bg-panel px-4 py-2">
           <summary className="cursor-pointer text-sm text-ink-2">
             {formatInr(structure.annualCtc)} / yr · {formatCalendarDate(structure.effectiveFrom)} –{' '}
             {formatCalendarDate(structure.effectiveTo)}

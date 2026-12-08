@@ -33,10 +33,10 @@ const CELL_CLASSES: Record<AttendanceStatus, string> = {
   HALF_DAY: 'border-l-warning bg-warning-bg/50 text-warning',
   ABSENT: 'border-l-error/40 bg-error-bg/40 text-error/80',
   ON_LEAVE: 'border-l-on-leave bg-on-leave-bg/50 text-on-leave',
-  HOLIDAY: 'border-l-[#9B8EC4] bg-[#F0EDF8] text-[#6B5FA0]',
+  HOLIDAY: 'border-l-holiday-border bg-holiday-bg/50 text-holiday',
   WEEK_OFF: 'border-l-border bg-neutral/50 text-muted',
 }
-const CELL_NULL = 'border-l-transparent bg-white text-muted'
+const CELL_NULL = 'border-l-transparent bg-panel text-muted'
 
 function cellClasses(status: AttendanceStatus | null): string {
   return status === null ? CELL_NULL : CELL_CLASSES[status]
@@ -48,12 +48,12 @@ const BADGE_CLASSES: Record<AttendanceStatus, string> = {
   HALF_DAY: 'bg-warning-bg text-warning',
   ABSENT: 'bg-error-bg text-error',
   ON_LEAVE: 'bg-on-leave-bg text-on-leave',
-  HOLIDAY: 'bg-[#F0EDF8] text-[#6B5FA0]',
+  HOLIDAY: 'bg-holiday-bg text-holiday',
   WEEK_OFF: 'bg-neutral text-neutral-ink',
 }
 
 function badgeClasses(status: AttendanceStatus | null): string {
-  return status === null ? 'bg-white text-muted border border-border' : BADGE_CLASSES[status]
+  return status === null ? 'bg-panel text-muted border border-border' : BADGE_CLASSES[status]
 }
 
 interface MonthSummary {
@@ -99,7 +99,7 @@ function MonthStats({ days }: { days: DerivedDay[] }) {
       {STAT_CARDS.map((card) => {
         const value = summary[card.key]
         return (
-          <div key={card.key} className="rounded-xl border border-border bg-white p-3">
+          <div key={card.key} className="rounded-xl border border-border bg-panel p-3">
             <p className={`text-2xl font-bold leading-none ${card.colorClass}`}>
               {card.format ? card.format(value) : value}
             </p>
@@ -130,7 +130,7 @@ function DayDetail({ day, onClose }: { day: DerivedDay; onClose: () => void }) {
   const [isRegularizing, setIsRegularizing] = useState(false)
 
   return (
-    <div className="mt-4 rounded-xl border border-border bg-white p-4">
+    <div className="mt-4 rounded-xl border border-border bg-panel p-4">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-ink">{formatDayLabel(day.date)}</p>
@@ -199,7 +199,7 @@ function MonthCalendar({ days, month }: { days: DerivedDay[]; month: string }) {
               }`}
             >
               <span
-                className={`text-sm font-semibold ${isToday ? 'flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white' : 'text-ink'}`}
+                className={`text-sm font-semibold ${isToday ? 'flex h-6 w-6 items-center justify-center rounded-full bg-primary text-on-primary' : 'text-ink'}`}
               >
                 {dateNumber}
               </span>
@@ -233,11 +233,11 @@ export function MyAttendancePage() {
       <div className="mb-8 grid grid-cols-1 items-start gap-4 md:grid-cols-[280px_1fr]">
         <CheckInOutWidget />
         {isPending ? (
-          <div className="flex items-center justify-center rounded-xl border border-border bg-white p-6">
+          <div className="flex items-center justify-center rounded-xl border border-border bg-panel p-6">
             <LoadingState size="sm" padding="py-0" />
           </div>
         ) : isError ? (
-          <div className="rounded-xl border border-border bg-white p-4">
+          <div className="rounded-xl border border-border bg-panel p-4">
             <p className="text-sm text-error">{errorMessage(error, 'Could not load month data.')}</p>
           </div>
         ) : (
@@ -268,7 +268,7 @@ export function MyAttendancePage() {
             <button
               type="button"
               onClick={() => setMonth(toMonthKey(new Date()))}
-              className="ml-1 rounded-md border border-border bg-white px-2.5 py-1 text-sm font-medium text-primary hover:bg-row-hover"
+              className="ml-1 rounded-md border border-border bg-panel px-2.5 py-1 text-sm font-medium text-primary hover:bg-row-hover"
             >
               This month
             </button>

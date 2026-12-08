@@ -64,7 +64,7 @@ export function SignInPage() {
           type="email"
           autoComplete="email"
           placeholder="you@company.com"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Mail className="h-4 w-4" />}
           errorMessage={errors.email?.message}
@@ -76,7 +76,7 @@ export function SignInPage() {
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="Enter your password"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Lock className="h-4 w-4" />}
           rightElement={

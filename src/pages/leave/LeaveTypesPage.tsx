@@ -57,7 +57,7 @@ function RowActions({
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {isOpen && (
-        <div className="absolute right-0 z-10 mt-1 w-36 rounded-md border border-border bg-white py-1 shadow-sm">
+        <div className="absolute right-0 z-10 mt-1 w-36 rounded-md border border-border bg-panel py-1 shadow-sm">
           {!leaveType.isFloater && (
             <button
               type="button"

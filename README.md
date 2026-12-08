@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# HRM Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite + TypeScript SPA for the HRM portal.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # http://localhost:5174
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The Vite dev server proxies `/api` requests to `http://localhost:3000`, so start
+the backend on port 3000 first. No CORS needed — everything is same-origin.
+
+To point at a different backend, set `VITE_API_BASE_URL` in `.env`:
+
+```
+VITE_API_BASE_URL=http://192.168.1.50:3000/api
+```
+
+## Docker image
+
+The image is built by the backend repo's `deploy/build-images.sh`. To build
+standalone:
+
+```bash
+docker build -t hrm-frontend .
+```
+
+This produces a Caddy image serving the SPA from `/srv`. The deploy compose
+mounts its own Caddyfile to reverse-proxy both the frontend and backend on a
+single origin.

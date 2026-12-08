@@ -57,7 +57,7 @@ export function RegularizationForm({ dateKey, onDone }: { dateKey: string; onDon
   }
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-4 rounded-2xl border border-border bg-white p-4">
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-4 rounded-2xl border border-border bg-panel p-4">
       <p className="mb-3 text-sm font-medium text-ink">Regularize {formatDayLabel(dateKey)}</p>
       {serverError && (
         <p className="mb-3 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">{serverError}</p>

@@ -219,7 +219,7 @@ export function ExpenseDetailPage() {
             {attachments.map((attachment) => (
               <li
                 key={attachment.id}
-                className="flex items-center justify-between rounded-md border border-border bg-white px-3 py-2"
+                className="flex items-center justify-between rounded-md border border-border bg-panel px-3 py-2"
               >
                 <a
                   href={expenseAttachmentDownloadUrl(expenseId, attachment.id)}

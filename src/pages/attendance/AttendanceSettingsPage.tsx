@@ -34,7 +34,7 @@ function DurationInput({
   return (
     <div>
       <p className="mb-1.5 text-sm font-medium text-ink-2">{label}</p>
-      <div className={`inline-flex items-center rounded-lg border border-border bg-white ${disabled ? 'opacity-50' : ''}`}>
+      <div className={`inline-flex items-center rounded-lg border border-border bg-panel ${disabled ? 'opacity-50' : ''}`}>
         <button
           type="button"
           disabled={disabled || totalMinutes <= 0}
@@ -87,8 +87,8 @@ function WeekOffSelector({
             onClick={() => toggle(index)}
             className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
               selected
-                ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-ink-2 hover:bg-row-hover'
+                ? 'border-primary bg-primary text-on-primary'
+                : 'border-border bg-panel text-ink-2 hover:bg-row-hover'
             } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             {label}
@@ -126,7 +126,7 @@ function PolicySummary({ values }: { values: AttendanceSettingsFormValues }) {
   const halfMins = values.halfDayHours * 60 + values.halfDayMinutes
 
   return (
-    <div className="rounded-xl border border-border bg-white p-5">
+    <div className="rounded-xl border border-border bg-panel p-5">
       <h3 className="mb-4 text-sm font-semibold text-ink">Your attendance policy</h3>
       <div className="space-y-4 text-sm">
         <div>
@@ -181,7 +181,7 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-5">
+    <div className="rounded-xl border border-border bg-panel p-5">
       <div className="mb-4 flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-canvas">
           <Icon className="h-4.5 w-4.5 text-primary" />
@@ -331,7 +331,7 @@ function AttendanceSettingsForm() {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                  className={`inline-block h-4 w-4 rounded-full bg-panel shadow transition-transform ${
                     allowRegularization ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -352,7 +352,7 @@ function AttendanceSettingsForm() {
                     type="number"
                     min={1}
                     placeholder="Unlimited"
-                    className="w-full rounded-md border border-border bg-white px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                    className="w-full rounded-md border border-border bg-panel px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                     {...register('maxRegularizationsPerMonth', {
                       setValueAs: (v: string) => (v === '' ? null : Number(v)),
                     })}
@@ -372,7 +372,7 @@ function AttendanceSettingsForm() {
                     type="number"
                     min={1}
                     placeholder="Unlimited"
-                    className="w-full rounded-md border border-border bg-white px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                    className="w-full rounded-md border border-border bg-panel px-3 py-1.5 text-ink-2 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                     {...register('regularizationWindowDays', {
                       setValueAs: (v: string) => (v === '' ? null : Number(v)),
                     })}
@@ -396,7 +396,7 @@ function AttendanceSettingsForm() {
 
       {/* Sticky unsaved-changes bar */}
       {isDirty && (
-        <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-border bg-white/95 px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] backdrop-blur">
+        <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-border bg-panel/95 px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] backdrop-blur">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-ink-2">Unsaved changes</p>
             <div className="flex items-center gap-2">
@@ -466,7 +466,7 @@ function AttendanceSettingsReadOnly() {
                 <span
                   key={index}
                   className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
-                    isOff ? 'border-primary bg-primary text-white' : 'border-border bg-white text-ink-2'
+                    isOff ? 'border-primary bg-primary text-on-primary' : 'border-border bg-panel text-ink-2'
                   }`}
                 >
                   {label}
@@ -496,7 +496,7 @@ function AttendanceSettingsReadOnly() {
       </div>
 
       <div className="lg:sticky lg:top-6">
-        <div className="rounded-xl border border-border bg-white p-5">
+        <div className="rounded-xl border border-border bg-panel p-5">
           <h3 className="mb-4 text-sm font-semibold text-ink">Your attendance policy</h3>
           <div className="space-y-4 text-sm">
             <div>

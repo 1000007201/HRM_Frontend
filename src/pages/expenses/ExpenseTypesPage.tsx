@@ -46,7 +46,7 @@ function AddExpenseTypeForm() {
             id="expenseTypeName"
             label="Name"
             placeholder="Travel"
-            className="bg-white"
+            className="bg-panel"
             disabled={isSubmitting}
             errorMessage={errors.name?.message}
             {...register('name')}
@@ -112,7 +112,7 @@ function ExpenseTypeRow({ expenseType }: { expenseType: ExpenseType }) {
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-border bg-white px-4 py-2">
+    <li className="flex flex-col gap-2 rounded-md border border-border bg-panel px-4 py-2">
       <div className="flex items-center gap-3">
         {isEditing ? (
           <input

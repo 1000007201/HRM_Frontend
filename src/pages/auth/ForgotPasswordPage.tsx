@@ -70,7 +70,7 @@ export function ForgotPasswordPage() {
           type="email"
           autoComplete="email"
           placeholder="you@company.com"
-          className="h-11 bg-white"
+          className="h-11 bg-panel"
           disabled={isSubmitting}
           icon={<Mail className="h-4 w-4" />}
           errorMessage={errors.email?.message}

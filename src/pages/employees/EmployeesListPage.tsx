@@ -224,7 +224,7 @@ function DepartmentMultiSelect({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`flex w-full items-center justify-between gap-2 rounded-md border border-border bg-white px-2.5 py-1 text-left text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 ${
+          className={`flex w-full items-center justify-between gap-2 rounded-md border border-border bg-panel px-2.5 py-1 text-left text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 ${
             selected.length > 0 ? 'text-ink-2' : 'text-muted'
           }`}
         >
@@ -232,7 +232,7 @@ function DepartmentMultiSelect({
           <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </button>
         {isOpen && (
-          <div className="absolute top-full z-10 mt-1 w-full rounded-md border border-border bg-white shadow-sm">
+          <div className="absolute top-full z-10 mt-1 w-full rounded-md border border-border bg-panel shadow-sm">
             <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
               <button
                 type="button"

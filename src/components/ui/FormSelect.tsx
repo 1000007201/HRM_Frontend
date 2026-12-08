@@ -177,7 +177,7 @@ export function FormSelect({
             setHighlightedIndex(Math.max(0, options.findIndex((option) => option.value === internalValue)))
           }}
           onKeyDown={handleTriggerKeyDown}
-          className={`flex w-full items-center justify-between gap-2 rounded-md border bg-white px-2.5 py-1 text-left text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex w-full items-center justify-between gap-2 rounded-md border bg-panel px-2.5 py-1 text-left text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50 ${
             errorMessage ? 'border-error' : 'border-border'
           } ${className ?? ''}`}
         >
@@ -188,7 +188,7 @@ export function FormSelect({
           <ul
             role="listbox"
             tabIndex={-1}
-            className={`absolute z-10 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-white py-1 shadow-sm ${
+            className={`absolute z-10 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-panel py-1 shadow-sm ${
               openDirection === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
             }`}
           >
