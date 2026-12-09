@@ -52,7 +52,7 @@ export function ResetPasswordPage() {
 
   if (status === 'invalidToken') {
     return (
-      <AuthLayout>
+      <AuthLayout headline="Almost there — pick a new password.">
         <h1 className="text-2xl font-bold text-ink">Link expired</h1>
         <p className="mt-2 text-sm text-muted">This reset link is invalid or has expired.</p>
         <Link to="/forgot-password" className="mt-6 block text-center text-sm font-medium text-primary hover:text-primary-hover">
@@ -63,7 +63,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout headline="Almost there — pick a new password.">
       <h1 className="text-2xl font-bold text-ink">Reset password</h1>
       <p className="mb-8 mt-1 text-sm text-muted">Choose a new password for your account.</p>
 

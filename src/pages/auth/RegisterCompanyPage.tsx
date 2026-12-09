@@ -68,7 +68,7 @@ export function RegisterCompanyPage() {
   )
 
   return (
-    <AuthLayout>
+    <AuthLayout headline="Start managing your team today.">
       <h1 className="text-2xl font-bold text-ink">Register your company</h1>
       <p className="mb-8 mt-1 text-sm text-muted">Set up your organization on HRM Portal.</p>
 

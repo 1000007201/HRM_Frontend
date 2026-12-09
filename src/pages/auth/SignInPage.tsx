@@ -9,12 +9,15 @@ import { FormInput } from '../../components/ui/FormInput'
 import { authClient } from '../../lib/auth-client'
 import { signInSchema, type SignInFormValues } from '../../features/auth/validation'
 
+const CREDENTIAL_ERROR = 'credentials'
+
 export function SignInPage() {
   const location = useLocation()
   const redirectMessage = (location.state as { message?: string } | null)?.message
 
   const [errorMessage, setErrorMessage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [capsLockOn, setCapsLockOn] = useState(false)
   const {
     register,
     handleSubmit,
@@ -33,7 +36,7 @@ export function SignInPage() {
         setErrorMessage(
           error.status === 429
             ? 'Too many attempts. Please wait a moment and try again.'
-            : (error.message ?? 'Incorrect email or password.'),
+            : CREDENTIAL_ERROR,
         )
       }
     } catch {
@@ -51,11 +54,18 @@ export function SignInPage() {
           {redirectMessage}
         </p>
       )}
-      {errorMessage && (
+      {errorMessage === CREDENTIAL_ERROR ? (
+        <div className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
+          Incorrect email or password. Try again or{' '}
+          <Link to="/forgot-password" className="font-medium underline">
+            reset your password
+          </Link>.
+        </div>
+      ) : errorMessage ? (
         <p className="mb-4 rounded-lg border border-error bg-error-bg px-3 py-2.5 text-sm text-error">
           {errorMessage}
         </p>
-      )}
+      ) : null}
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormInput
@@ -91,8 +101,16 @@ export function SignInPage() {
             </button>
           }
           errorMessage={errors.password?.message}
+          onKeyDown={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
+          onKeyUp={(e) => setCapsLockOn(e.getModifierState('CapsLock'))}
           {...register('password')}
         />
+
+        {capsLockOn && !showPassword && (
+          <p className="-mt-2 mb-2 text-xs text-warning" role="status">
+            Caps Lock is on
+          </p>
+        )}
 
         <div className="mb-6 flex items-center justify-between">
           <label className="flex items-center gap-2 text-sm text-ink-2">
@@ -118,6 +136,10 @@ export function SignInPage() {
         <Link to="/register-company" className="font-medium text-primary hover:text-primary-hover">
           Register your organization
         </Link>
+      </p>
+
+      <p className="mt-4 text-center text-xs text-muted">
+        Trouble signing in? Contact your HR admin.
       </p>
     </AuthLayout>
   )

@@ -73,7 +73,7 @@ export function AcceptInvitationPage() {
 
   if (!invitationId) {
     return (
-      <AuthLayout>
+      <AuthLayout headline="Your team is waiting.">
         <h1 className="text-2xl font-bold text-ink">Invitation not found</h1>
         <p className="mt-2 text-sm text-muted">This invitation link is missing its invitation ID.</p>
       </AuthLayout>
@@ -82,7 +82,7 @@ export function AcceptInvitationPage() {
 
   if (isSessionLoading) {
     return (
-      <AuthLayout>
+      <AuthLayout headline="Your team is waiting.">
         <div className="flex justify-center py-4">
           <Spinner />
         </div>
@@ -92,7 +92,7 @@ export function AcceptInvitationPage() {
 
   if (needsEmailVerification) {
     return (
-      <AuthLayout>
+      <AuthLayout headline="Your team is waiting.">
         <h1 className="text-2xl font-bold text-ink">Verify your email</h1>
         <p className="mt-2 text-sm text-muted">
           Check your inbox for a verification link, then open this invitation link again to finish joining.
@@ -114,7 +114,7 @@ export function AcceptInvitationPage() {
   )
 
   return (
-    <AuthLayout>
+    <AuthLayout headline="Your team is waiting.">
       <h1 className="text-2xl font-bold text-ink">Join your organization</h1>
 
       {errorMessage && (

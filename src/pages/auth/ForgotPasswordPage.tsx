@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
 
   if (status === 'success') {
     return (
-      <AuthLayout>
+      <AuthLayout headline="We'll get you back in.">
         <h1 className="text-2xl font-bold text-ink">Check your email</h1>
         <p className="mt-2 text-sm text-muted">
           If an account with that email exists, we've sent a reset link.
@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout headline="We'll get you back in.">
       <h1 className="text-2xl font-bold text-ink">Forgot password</h1>
       <p className="mb-8 mt-1 text-sm text-muted">
         Enter your email and we'll send you a link to reset your password.
