@@ -396,8 +396,8 @@ function AttendanceSettingsForm() {
 
       {/* Sticky unsaved-changes bar */}
       {isDirty && (
-        <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-border bg-panel/95 px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] backdrop-blur">
-          <div className="flex items-center justify-between gap-4">
+        <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-border bg-panel/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-2">Unsaved changes</p>
             <div className="flex items-center gap-2">
               <button

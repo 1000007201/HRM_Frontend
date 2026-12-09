@@ -10,6 +10,34 @@ import {
 import type { PendingRegularization } from '../../features/attendance/types'
 import { LoadingState } from '../../components/ui/Spinner'
 import { DecisionActions } from '../../components/ui/DecisionActions'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
+
+function DecisionCard({ regularization }: { regularization: PendingRegularization }) {
+  const approveRegularization = useApproveRegularization()
+  const rejectRegularization = useRejectRegularization()
+
+  return (
+    <div className="rounded-xl border border-border bg-panel p-3">
+      <div className="mb-1 flex items-center justify-between">
+        <span className="text-sm font-medium text-ink">{regularization.employee.fullName}</span>
+        <span className="text-xs text-muted">{formatDayLabel(regularization.date)}</span>
+      </div>
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses(regularization.current.status)}`}>
+          {statusLabel(regularization.current.status)}
+        </span>
+        <span className="text-xs text-muted">→</span>
+        <span className="text-xs text-ink-2">{describeRequestedChange(regularization)}</span>
+      </div>
+      {regularization.reason && <p className="mb-2 text-xs text-muted">{regularization.reason}</p>}
+      <DecisionActions
+        requestId={regularization.id}
+        approveMutation={approveRegularization}
+        rejectMutation={rejectRegularization}
+      />
+    </div>
+  )
+}
 
 function DecisionRow({ regularization }: { regularization: PendingRegularization }) {
   const approveRegularization = useApproveRegularization()
@@ -63,23 +91,32 @@ export function AttendanceApprovalsPage() {
       {data.regularizations.length === 0 ? (
         <p className="text-sm text-muted">No pending regularization requests.</p>
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs text-muted">
-              <th className="py-2 font-medium">Requester</th>
-              <th className="py-2 font-medium">Date</th>
-              <th className="py-2 font-medium">Currently</th>
-              <th className="py-2 font-medium">Requested</th>
-              <th className="py-2 font-medium">Reason</th>
-              <th className="py-2 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.regularizations.map((regularization) => (
-              <DecisionRow key={regularization.id} regularization={regularization} />
-            ))}
-          </tbody>
-        </table>
+        <ResponsiveTable
+          table={
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs text-muted">
+                  <th className="py-2 font-medium">Requester</th>
+                  <th className="py-2 font-medium">Date</th>
+                  <th className="py-2 font-medium">Currently</th>
+                  <th className="py-2 font-medium">Requested</th>
+                  <th className="py-2 font-medium">Reason</th>
+                  <th className="py-2 font-medium"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.regularizations.map((regularization) => (
+                  <DecisionRow key={regularization.id} regularization={regularization} />
+                ))}
+              </tbody>
+            </table>
+          }
+          cards={
+            data.regularizations.map((regularization) => (
+              <DecisionCard key={regularization.id} regularization={regularization} />
+            ))
+          }
+        />
       )}
     </div>
   )

@@ -177,7 +177,7 @@ export function FormSelect({
             setHighlightedIndex(Math.max(0, options.findIndex((option) => option.value === internalValue)))
           }}
           onKeyDown={handleTriggerKeyDown}
-          className={`flex w-full items-center justify-between gap-2 rounded-md border bg-panel px-2.5 py-1 text-left text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex w-full items-center justify-between gap-2 rounded-md border bg-panel px-2.5 py-2 text-left text-sm text-ink-2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50 sm:py-1 ${
             errorMessage ? 'border-error' : 'border-border'
           } ${className ?? ''}`}
         >
@@ -199,7 +199,7 @@ export function FormSelect({
                 aria-selected={option.value === internalValue}
                 onMouseEnter={() => setHighlightedIndex(index)}
                 onClick={() => !option.disabled && commitValue(option.value)}
-                className={`cursor-pointer px-3 py-1.5 text-sm ${option.disabled ? 'cursor-not-allowed opacity-50' : ''} ${
+                className={`cursor-pointer px-3 py-2.5 text-sm sm:py-1.5 ${option.disabled ? 'cursor-not-allowed opacity-50' : ''} ${
                   option.value === internalValue
                     ? 'bg-active-pill-bg font-medium text-active-pill-ink'
                     : index === highlightedIndex

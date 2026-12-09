@@ -14,12 +14,14 @@ import {
   ClipboardList,
   Clock,
   Coins,
+  Ellipsis,
   GitBranch,
   LayoutGrid,
   List,
   LogIn,
   LogOut,
   Mail,
+  Menu,
   Monitor,
   Moon,
   Receipt,
@@ -28,6 +30,7 @@ import {
   Sun,
   Users,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { authClient } from '../../lib/auth-client'
@@ -39,6 +42,18 @@ import { formatClockTime, formatWorkedMinutes, todayDateKey, toMonthKey } from '
 import type { AttendanceStatus } from '../../features/attendance/types'
 import { errorMessage } from '../../lib/apiClient'
 import { Spinner } from '../ui/Spinner'
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mql = window.matchMedia(query)
+    const handler = (e: MediaQueryListEvent) => setMatches(e.matches)
+    mql.addEventListener('change', handler)
+    setMatches(mql.matches)
+    return () => mql.removeEventListener('change', handler)
+  }, [query])
+  return matches
+}
 
 type NavPermission = 'manageEmployees' | 'approveRequests' | 'approveExpenses'
 
@@ -546,6 +561,50 @@ function AvatarMenu({
   )
 }
 
+const BOTTOM_NAV_TABS: { to: string; label: string; icon: LucideIcon; match?: string[] }[] = [
+  { to: '/dashboard', label: 'Home', icon: LayoutGrid },
+  { to: '/attendance', label: 'Attendance', icon: Clock },
+  { to: '/leave', label: 'Leave', icon: Sun },
+  { to: '/expenses', label: 'Expenses', icon: Wallet },
+]
+
+function BottomNav({ onMoreTap }: { onMoreTap: () => void }) {
+  const { pathname } = useLocation()
+  const isMobile = useMediaQuery('(max-width: 639px)')
+  if (!isMobile) return null
+
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 flex items-stretch justify-around border-t border-border bg-panel"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      {BOTTOM_NAV_TABS.map(({ to, label, icon: Icon }) => {
+        const isActive = pathname === to || pathname.startsWith(`${to}/`)
+        return (
+          <NavLink
+            key={to}
+            to={to}
+            className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${
+              isActive ? 'font-semibold text-primary' : 'text-muted'
+            }`}
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </NavLink>
+        )
+      })}
+      <button
+        type="button"
+        onClick={onMoreTap}
+        className="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] text-muted transition-colors"
+      >
+        <Ellipsis className="h-5 w-5" />
+        More
+      </button>
+    </nav>
+  )
+}
+
 type OrgStatus = 'loading' | 'loaded' | 'error' | 'empty'
 
 export function AppLayout() {
@@ -560,6 +619,26 @@ export function AppLayout() {
   const [orgStatus, setOrgStatus] = useState<OrgStatus>('loading')
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(readStoredExpandedGroups)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+
+  useEffect(() => { setIsDrawerOpen(false) }, [pathname])
+  useEffect(() => { if (isDesktop) setIsDrawerOpen(false) }, [isDesktop])
+
+  useEffect(() => {
+    if (!isDrawerOpen) return
+    document.body.style.overflow = 'hidden'
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') setIsDrawerOpen(false)
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [isDrawerOpen])
+
+  const effectiveCollapsed = isDesktop && isSidebarCollapsed
 
   const activeGroupLabel = findGroupLabelForPath(pathname)
 
@@ -646,7 +725,7 @@ export function AppLayout() {
     return visibleItems.length > 0 ? [{ ...entry, items: visibleItems }] : []
   })
 
-  function renderNavLink(item: NavItem, isChild: boolean, isIconOnly = isSidebarCollapsed) {
+  function renderNavLink(item: NavItem, isChild: boolean, isIconOnly = effectiveCollapsed) {
     const { to, label, icon: Icon, end } = item
     return (
       <NavLink
@@ -681,30 +760,27 @@ export function AppLayout() {
     ? organizationName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
     : ''
 
-  return (
-    <div className="flex min-h-screen bg-canvas">
-      <aside
-        className={`flex shrink-0 flex-col gap-6 bg-sidebar py-6 transition-[width] ${
-          isSidebarCollapsed ? 'w-20 overflow-visible px-2' : 'w-64 overflow-y-auto px-4 max-md:w-56'
-        }`}
-      >
-        <div className={`flex items-center gap-2.5 px-2 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
-          {orgStatus === 'loaded' && orgMonogram && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-on-primary">
-              {orgMonogram}
-            </span>
-          )}
-          {!isSidebarCollapsed && (
-            <div className="min-w-0 flex-1">
-              {orgStatus === 'loaded' && (
-                <p className="truncate text-sm font-semibold text-ink">{organizationName}</p>
-              )}
-              {orgStatus === 'loading' && <p className="text-sm text-muted">Loading…</p>}
-              {orgStatus === 'error' && <p className="text-sm text-error">Error</p>}
-              {orgStatus === 'empty' && <p className="text-sm text-muted">No org</p>}
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted">HRM</p>
-            </div>
-          )}
+  const sidebarContent = (
+    <>
+      <div className={`flex items-center gap-2.5 px-2 ${effectiveCollapsed ? 'justify-center' : ''}`}>
+        {orgStatus === 'loaded' && orgMonogram && (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-on-primary">
+            {orgMonogram}
+          </span>
+        )}
+        {!effectiveCollapsed && (
+          <div className="min-w-0 flex-1">
+            {orgStatus === 'loaded' && (
+              <p className="truncate text-sm font-semibold text-ink">{organizationName}</p>
+            )}
+            {orgStatus === 'loading' && <p className="text-sm text-muted">Loading…</p>}
+            {orgStatus === 'error' && <p className="text-sm text-error">Error</p>}
+            {orgStatus === 'empty' && <p className="text-sm text-muted">No org</p>}
+            <p className="text-[10px] font-medium uppercase tracking-wider text-muted">HRM</p>
+          </div>
+        )}
+        {/* Desktop: collapse toggle */}
+        {isDesktop && (
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((current) => !current)}
@@ -713,83 +789,151 @@ export function AppLayout() {
           >
             {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
-        </div>
-        <nav className="flex flex-1 flex-col gap-1">
-          {isSidebarCollapsed
-            ? visibleEntries.map((entry) => {
-                if (!isNavGroup(entry)) return renderNavLink(entry, false)
-                const GroupIcon = entry.icon
-                const hasActiveChild = activeGroupLabel === entry.label
-                return (
-                  <div key={entry.label} className="group relative self-center">
-                    <button
-                      type="button"
-                      aria-label={entry.label}
-                      className={`flex w-10 items-center justify-center rounded-xl py-2 transition-colors ${
-                        hasActiveChild
-                          ? 'bg-active-pill-bg text-active-pill-ink shadow-sm'
-                          : 'text-ink-2 hover:bg-sidebar-hover'
-                      }`}
-                    >
-                      <GroupIcon className="h-4 w-4 shrink-0" />
-                    </button>
-                    <div className="absolute left-full top-0 z-20 ml-2 hidden min-w-52 flex-col gap-1 rounded-xl border border-border bg-panel p-2 shadow-lg group-focus-within:flex group-hover:flex">
-                      <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
-                        {entry.label}
-                      </p>
-                      {entry.items.map((item) => renderNavLink(item, false, false))}
-                    </div>
-                  </div>
-                )
-              })
-            : visibleEntries.map((entry) => {
-                if (!isNavGroup(entry)) return renderNavLink(entry, false)
-                const isExpanded = expandedGroups.has(entry.label)
-                const hasActiveChild = activeGroupLabel === entry.label
-                return (
-                  <div key={entry.label} className="flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(entry.label)}
-                      aria-expanded={isExpanded}
-                      className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-sidebar-hover ${
-                        hasActiveChild ? 'font-semibold text-ink' : 'font-medium text-ink-2'
-                      }`}
-                    >
+        )}
+        {/* Mobile/tablet: close drawer */}
+        {!isDesktop && (
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(false)}
+            aria-label="Close menu"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sidebar-hover hover:text-ink-2"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+      <nav className="flex flex-1 flex-col gap-1">
+        {effectiveCollapsed
+          ? visibleEntries.map((entry) => {
+              if (!isNavGroup(entry)) return renderNavLink(entry, false)
+              const GroupIcon = entry.icon
+              const hasActiveChild = activeGroupLabel === entry.label
+              return (
+                <div key={entry.label} className="group relative self-center">
+                  <button
+                    type="button"
+                    aria-label={entry.label}
+                    className={`flex w-10 items-center justify-center rounded-xl py-2 transition-colors ${
+                      hasActiveChild
+                        ? 'bg-active-pill-bg text-active-pill-ink shadow-sm'
+                        : 'text-ink-2 hover:bg-sidebar-hover'
+                    }`}
+                  >
+                    <GroupIcon className="h-4 w-4 shrink-0" />
+                  </button>
+                  <div className="absolute left-full top-0 z-20 ml-2 hidden min-w-52 flex-col gap-1 rounded-xl border border-border bg-panel p-2 shadow-lg group-focus-within:flex group-hover:flex">
+                    <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
                       {entry.label}
-                      <ChevronRight
-                        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                          isExpanded ? 'rotate-90' : 'rotate-0'
-                        }`}
-                      />
-                    </button>
-                    <div
-                      className={`grid transition-[grid-template-rows] duration-200 ${
-                        isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    </p>
+                    {entry.items.map((item) => renderNavLink(item, false, false))}
+                  </div>
+                </div>
+              )
+            })
+          : visibleEntries.map((entry) => {
+              if (!isNavGroup(entry)) return renderNavLink(entry, false)
+              const isExpanded = expandedGroups.has(entry.label)
+              const hasActiveChild = activeGroupLabel === entry.label
+              return (
+                <div key={entry.label} className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(entry.label)}
+                    aria-expanded={isExpanded}
+                    className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-sidebar-hover ${
+                      hasActiveChild ? 'font-semibold text-ink' : 'font-medium text-ink-2'
+                    }`}
+                  >
+                    {entry.label}
+                    <ChevronRight
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                        isExpanded ? 'rotate-90' : 'rotate-0'
                       }`}
-                    >
-                      <div className="flex flex-col gap-1 overflow-hidden">
-                        {entry.items.map((item) => renderNavLink(item, true))}
-                      </div>
+                    />
+                  </button>
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-200 ${
+                      isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="flex flex-col gap-1 overflow-hidden">
+                      {entry.items.map((item) => renderNavLink(item, true))}
                     </div>
                   </div>
-                )
-              })}
-          <SidebarThemeSwitcher isCollapsed={isSidebarCollapsed} />
-        </nav>
+                </div>
+              )
+            })}
+        <SidebarThemeSwitcher isCollapsed={effectiveCollapsed} />
+      </nav>
+    </>
+  )
+
+  return (
+    <div className="flex min-h-dvh bg-canvas">
+      {/* Drawer backdrop (< lg only) */}
+      {isDrawerOpen && !isDesktop && (
+        <div
+          className="fixed inset-0 z-40 bg-ink/40"
+          onClick={() => setIsDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar — static on desktop, off-canvas drawer on mobile/tablet */}
+      <aside
+        className={
+          isDesktop
+            ? `flex shrink-0 flex-col gap-6 bg-sidebar py-6 transition-[width] ${
+                effectiveCollapsed ? 'w-20 overflow-visible px-2' : 'w-64 overflow-y-auto px-4'
+              }`
+            : `fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-6 bg-sidebar px-4 py-6 overflow-y-auto transition-transform duration-300 ${
+                isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+              }`
+        }
+        style={!isDesktop ? { paddingLeft: 'max(1rem, env(safe-area-inset-left))' } : undefined}
+      >
+        {sidebarContent}
       </aside>
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-border bg-panel px-6 py-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-canvas px-4 py-1.5 text-ink-2 max-w-md">
-            <Search className="h-4 w-4 shrink-0 text-muted" />
-            <input
-              type="text"
-              placeholder="Search..."
-              className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
-              readOnly
-            />
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
+        {/* Header */}
+        <header className="flex items-center gap-3 border-b border-border bg-panel px-4 py-3 lg:gap-4 lg:px-6">
+          {/* Hamburger — mobile/tablet only */}
+          {!isDesktop && (
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              aria-label="Open menu"
+              className="shrink-0 rounded-lg p-2 text-ink-2 hover:bg-row-hover"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
+
+          {/* Company name — mobile/tablet only */}
+          {!isDesktop && (
+            <p className="min-w-0 truncate text-sm font-semibold text-ink">
+              {orgStatus === 'loaded' ? organizationName : 'HRM'}
+            </p>
+          )}
+
+          {/* Search — desktop only (not functional yet) */}
+          {isDesktop && (
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-canvas px-4 py-1.5 text-ink-2 max-w-md">
+              <Search className="h-4 w-4 shrink-0 text-muted" />
+              <input
+                type="text"
+                placeholder="Search..."
+                className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+                readOnly
+              />
+            </div>
+          )}
+
+          {/* Spacer on mobile/tablet */}
+          {!isDesktop && <div className="flex-1" />}
+
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <CompactCheckIn />
             <button
               type="button"
@@ -806,11 +950,16 @@ export function AppLayout() {
             />
           </div>
         </header>
-        <main className="min-w-0 flex-1 overflow-y-auto p-6">
-          <div className="rounded-2xl border border-border bg-panel p-6 shadow-sm">
+
+        {/* Main content */}
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 pb-20 sm:p-6 sm:pb-6">
+          <div className="rounded-2xl border border-border bg-panel p-4 shadow-sm sm:p-6">
             <Outlet />
           </div>
         </main>
+
+        {/* Bottom navigation — mobile only (< 640) */}
+        <BottomNav onMoreTap={() => setIsDrawerOpen(true)} />
       </div>
     </div>
   )

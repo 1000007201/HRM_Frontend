@@ -89,7 +89,7 @@ export function ExpenseDetailPage() {
         ← Back to my expenses
       </Link>
 
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
           <h1 className="text-lg font-semibold text-ink">{expenseRequest.title}</h1>
           <p className="text-sm text-muted">

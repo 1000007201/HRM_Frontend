@@ -18,6 +18,7 @@ import { FormInput } from '../../components/ui/FormInput'
 import { FormSelect } from '../../components/ui/FormSelect'
 import { Modal } from '../../components/ui/Modal'
 import { LoadingState, Spinner } from '../../components/ui/Spinner'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { errorMessage } from '../../lib/apiClient'
 import { useMyEmployee } from '../../features/employees/hooks'
 import { uploadExpenseAttachment } from '../../features/expenses/api'
@@ -507,18 +508,18 @@ function RaiseExpenseDrawer({ open, onClose }: { open: boolean; onClose: () => v
                 {/* What happens next */}
                 <div className="mt-5 rounded-lg bg-canvas px-4 py-3">
                   <p className="mb-2 text-xs font-semibold text-muted">What happens next</p>
-                  <div className="flex items-center gap-2 text-xs text-ink-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
                     <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-warning" /> Manager approval</span>
-                    <ArrowRight className="h-3 w-3 text-muted" />
+                    <ArrowRight className="h-3 w-3 shrink-0 text-muted" />
                     <span className="flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-on-leave" /> Admin approval</span>
-                    <ArrowRight className="h-3 w-3 text-muted" />
+                    <ArrowRight className="h-3 w-3 shrink-0 text-muted" />
                     <span className="flex items-center gap-1"><Wallet className="h-3.5 w-3.5 text-success" /> Payment</span>
                   </div>
                 </div>
               </div>
 
               {/* Footer buttons inside the form so submit works */}
-              <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
                 <Button
                   type="submit"
                   fullWidth={false}
@@ -622,49 +623,77 @@ export function MyExpensesPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
-                <thead>
-                  <tr className="border-b border-border bg-neutral text-xs text-ink-2">
-                    <th className="font-medium">Date</th>
-                    <th className="font-medium">Type</th>
-                    <th className="font-medium">Title</th>
-                    <th className="font-medium">Amount</th>
-                    <th className="font-medium">INR</th>
-                    <th className="font-medium">Status</th>
-                    <th className="w-10 font-medium" />
-                  </tr>
-                </thead>
-                <tbody className="bg-panel">
-                  {filteredExpenses.map((expense) => (
-                    <tr key={expense.id} className="group border-b border-border last:border-0 hover:bg-row-hover">
-                      <td className="text-ink-2">{formatExpenseDate(expense.expenseDate)}</td>
-                      <td className="text-ink-2">{expense.expenseType.name}</td>
-                      <td>
-                        <Link to={`/expenses/${expense.id}`} className="font-medium text-primary hover:underline">
-                          {expense.title}
-                        </Link>
-                      </td>
-                      <td className="text-ink-2">{formatMoney(expense.amount, expense.currency)}</td>
-                      <td className="text-ink-2">{formatInr(expense.amountInInr)}</td>
-                      <td><ExpenseStatusBadge status={expense.status} /></td>
-                      <td className="text-right">
-                        {expense.status === 'PENDING_MANAGER' && (
-                          <button
-                            type="button"
-                            onClick={() => cancelExpenseRequest.mutate(expense.id)}
-                            disabled={cancelExpenseRequest.isPending && cancelExpenseRequest.variables === expense.id}
-                            className="rounded-md px-2 py-1 text-xs font-medium text-error opacity-0 transition-opacity hover:bg-error-bg group-hover:opacity-100 disabled:opacity-50"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ResponsiveTable
+              table={
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
+                    <thead>
+                      <tr className="border-b border-border bg-neutral text-xs text-ink-2">
+                        <th className="font-medium">Date</th>
+                        <th className="font-medium">Type</th>
+                        <th className="font-medium">Title</th>
+                        <th className="font-medium">Amount</th>
+                        <th className="font-medium">INR</th>
+                        <th className="font-medium">Status</th>
+                        <th className="w-10 font-medium" />
+                      </tr>
+                    </thead>
+                    <tbody className="bg-panel">
+                      {filteredExpenses.map((expense) => (
+                        <tr key={expense.id} className="group border-b border-border last:border-0 hover:bg-row-hover">
+                          <td className="text-ink-2">{formatExpenseDate(expense.expenseDate)}</td>
+                          <td className="text-ink-2">{expense.expenseType.name}</td>
+                          <td>
+                            <Link to={`/expenses/${expense.id}`} className="font-medium text-primary hover:underline">
+                              {expense.title}
+                            </Link>
+                          </td>
+                          <td className="text-ink-2">{formatMoney(expense.amount, expense.currency)}</td>
+                          <td className="text-ink-2">{formatInr(expense.amountInInr)}</td>
+                          <td><ExpenseStatusBadge status={expense.status} /></td>
+                          <td className="text-right">
+                            {expense.status === 'PENDING_MANAGER' && (
+                              <button
+                                type="button"
+                                onClick={() => cancelExpenseRequest.mutate(expense.id)}
+                                disabled={cancelExpenseRequest.isPending && cancelExpenseRequest.variables === expense.id}
+                                className="rounded-md px-2 py-1 text-xs font-medium text-error sm:opacity-0 sm:transition-opacity hover:bg-error-bg sm:group-hover:opacity-100 disabled:opacity-50"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              }
+              cards={filteredExpenses.map((expense) => (
+                <div key={expense.id} className="rounded-xl border border-border bg-panel p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link to={`/expenses/${expense.id}`} className="font-medium text-primary hover:underline">
+                      {expense.title}
+                    </Link>
+                    <ExpenseStatusBadge status={expense.status} />
+                  </div>
+                  <p className="mt-1 text-xs text-muted">
+                    {formatExpenseDate(expense.expenseDate)} · {expense.expenseType.name}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-2">{formatMoney(expense.amount, expense.currency)}</p>
+                  {expense.status === 'PENDING_MANAGER' && (
+                    <button
+                      type="button"
+                      onClick={() => cancelExpenseRequest.mutate(expense.id)}
+                      disabled={cancelExpenseRequest.isPending && cancelExpenseRequest.variables === expense.id}
+                      className="mt-2 rounded-md px-2 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              ))}
+            />
           )}
 
           {cancelExpenseRequest.isError && (

@@ -258,7 +258,7 @@ function OrgChartInner({ tree }: { tree: OrgChartNode[] }) {
   const selectedNode = selectedId ? flatNodes.get(selectedId) ?? null : null
 
   return (
-    <div className="-m-6 flex flex-col" style={{ height: 'calc(100vh - 7rem)' }}>
+    <div className="-m-4 flex flex-col sm:-m-6" style={{ height: 'calc(100vh - 7rem)' }}>
       {/* Focus bar */}
       {selectedNode && hierarchy && (
         <div className="flex items-center gap-2 border-b border-border bg-canvas px-4 py-2 text-sm">
@@ -289,7 +289,7 @@ function OrgChartInner({ tree }: { tree: OrgChartNode[] }) {
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true) }}
               onFocus={() => setSearchOpen(true)}
-              className="w-40 bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+              className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none sm:w-40"
             />
           </div>
           {searchOpen && searchResults.length > 0 && (
@@ -366,7 +366,7 @@ function OrgChartInner({ tree }: { tree: OrgChartNode[] }) {
           >
             <Background variant={BackgroundVariant.Dots} gap={20} color={isDark ? '#2A231E' : '#E4DCD3'} size={1} />
             <Controls showInteractive={false} />
-            <MiniMap
+            <MiniMap className="hidden sm:block"
               nodeColor={(node) => {
                 const d = node.data as Record<string, unknown>
                 return d.isSelected || d.isHighlighted

@@ -95,7 +95,7 @@ const STAT_CARDS: { key: keyof MonthSummary; label: string; colorClass: string; 
 function MonthStats({ days }: { days: DerivedDay[] }) {
   const summary = computeMonthSummary(days)
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(110px,1fr))]">
       {STAT_CARDS.map((card) => {
         const value = summary[card.key]
         return (
@@ -131,7 +131,7 @@ function DayDetail({ day, onClose }: { day: DerivedDay; onClose: () => void }) {
 
   return (
     <div className="mt-4 rounded-xl border border-border bg-panel p-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
           <p className="text-sm font-medium text-ink">{formatDayLabel(day.date)}</p>
           <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${badgeClasses(day.status)}`}>
@@ -171,7 +171,7 @@ function MonthCalendar({ days, month }: { days: DerivedDay[]; month: string }) {
 
   return (
     <div>
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {WEEKDAY_HEADINGS.map((weekday) => (
           <div key={weekday} className="pb-1 text-center text-xs font-medium text-muted">
             {weekday}
@@ -194,7 +194,7 @@ function MonthCalendar({ days, month }: { days: DerivedDay[]; month: string }) {
               key={day.date}
               type="button"
               onClick={() => setSelectedDateKey(isSelected ? null : day.date)}
-              className={`flex min-h-[4.25rem] flex-col items-start rounded-lg border border-l-[3px] p-1.5 text-left transition-colors hover:shadow-sm ${cellClasses(day.status)} ${
+              className={`flex min-h-[3.5rem] flex-col items-start rounded-lg border border-l-[3px] p-1 text-left transition-colors hover:shadow-sm sm:min-h-[4.25rem] sm:p-1.5 ${cellClasses(day.status)} ${
                 isSelected ? 'ring-2 ring-accent border-primary' : 'border-border'
               }`}
             >
@@ -230,7 +230,7 @@ export function MyAttendancePage() {
     <div>
       <h1 className="mb-6 text-lg font-semibold text-ink">My attendance</h1>
 
-      <div className="mb-8 grid grid-cols-1 items-start gap-4 md:grid-cols-[280px_1fr]">
+      <div className="mb-6 grid grid-cols-1 items-start gap-4 md:grid-cols-[280px_1fr]">
         <CheckInOutWidget />
         {isPending ? (
           <div className="flex items-center justify-center rounded-xl border border-border bg-panel p-6">

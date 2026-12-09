@@ -197,7 +197,7 @@ function SalaryComponentsTable() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">Salary components</h1>
         <Button fullWidth={false} onClick={() => setIsAddOpen(true)}>
           Add component
@@ -209,17 +209,18 @@ function SalaryComponentsTable() {
       {data.salaryComponents.length === 0 ? (
         <p className="text-sm text-muted">No salary components yet.</p>
       ) : (
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
           <thead>
             <tr className="border-b border-border text-xs text-muted">
-              <th className="py-2 font-medium">Name</th>
-              <th className="py-2 font-medium">Code</th>
-              <th className="py-2 font-medium">Type</th>
-              <th className="py-2 font-medium">Calc type</th>
-              <th className="py-2 font-medium">Value</th>
-              <th className="py-2 font-medium">Sequence</th>
-              <th className="py-2 font-medium">Status</th>
-              <th className="py-2 font-medium"></th>
+              <th className="font-medium">Name</th>
+              <th className="font-medium">Code</th>
+              <th className="font-medium">Type</th>
+              <th className="font-medium">Calc type</th>
+              <th className="font-medium">Value</th>
+              <th className="font-medium">Sequence</th>
+              <th className="font-medium">Status</th>
+              <th className="font-medium"></th>
             </tr>
           </thead>
           <tbody>
@@ -232,6 +233,7 @@ function SalaryComponentsTable() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   )

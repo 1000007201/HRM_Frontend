@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
 import { Modal } from '../../components/ui/Modal'
 import { LoadingState } from '../../components/ui/Spinner'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import {
@@ -253,7 +254,7 @@ export function LeaveTypesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold text-ink">Leave types</h1>
           {!isPending && !isError && (
@@ -275,61 +276,103 @@ export function LeaveTypesPage() {
       ) : leaveTypes.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted">No leave types yet — add your first one.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
-            <thead>
-              <tr className="border-b border-border bg-neutral text-xs text-ink-2">
-                <th className="font-medium">Leave type</th>
-                <th className="font-medium">Quota</th>
-                <th className="font-medium">Allocation</th>
-                <th className="font-medium">Paid</th>
-                <th className="font-medium">Half-day</th>
-                <th className="font-medium">Status</th>
-                <th className="w-10 font-medium" />
-              </tr>
-            </thead>
-            <tbody className="bg-panel">
-              {leaveTypes.map((leaveType) => (
-                <tr
-                  key={leaveType.id}
-                  className={`border-b border-border last:border-0 hover:bg-row-hover ${!leaveType.isActive ? 'opacity-50' : ''}`}
-                >
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-ink">{leaveType.name}</span>
-                      <span className="rounded bg-neutral px-1.5 py-0.5 text-xs font-medium text-neutral-ink">
-                        {leaveType.code}
-                      </span>
-                      {leaveType.isFloater && (
-                        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-primary">
-                          Floater
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="text-ink-2">{leaveType.annualCap} days/yr</td>
-                  <td className="text-ink-2">{allocationLabel(leaveType)}</td>
-                  <td className="text-ink-2">{leaveType.isPaid ? 'Yes' : 'No'}</td>
-                  <td className="text-ink-2">{leaveType.allowHalfDay ? 'Yes' : 'No'}</td>
-                  <td>
-                    {leaveType.isActive ? (
-                      <span className="inline-flex items-center rounded-full bg-success-bg px-2 py-0.5 text-xs font-medium text-success">
-                        Active
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-neutral px-2 py-0.5 text-xs font-medium text-muted">
-                        Inactive
-                      </span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    <RowActions leaveType={leaveType} onEdit={openEdit} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          table={
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
+                <thead>
+                  <tr className="border-b border-border bg-neutral text-xs text-ink-2">
+                    <th className="font-medium">Leave type</th>
+                    <th className="font-medium">Quota</th>
+                    <th className="font-medium">Allocation</th>
+                    <th className="font-medium">Paid</th>
+                    <th className="font-medium">Half-day</th>
+                    <th className="font-medium">Status</th>
+                    <th className="w-10 font-medium" />
+                  </tr>
+                </thead>
+                <tbody className="bg-panel">
+                  {leaveTypes.map((leaveType) => (
+                    <tr
+                      key={leaveType.id}
+                      className={`border-b border-border last:border-0 hover:bg-row-hover ${!leaveType.isActive ? 'opacity-50' : ''}`}
+                    >
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-ink">{leaveType.name}</span>
+                          <span className="rounded bg-neutral px-1.5 py-0.5 text-xs font-medium text-neutral-ink">
+                            {leaveType.code}
+                          </span>
+                          {leaveType.isFloater && (
+                            <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-primary">
+                              Floater
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="text-ink-2">{leaveType.annualCap} days/yr</td>
+                      <td className="text-ink-2">{allocationLabel(leaveType)}</td>
+                      <td className="text-ink-2">{leaveType.isPaid ? 'Yes' : 'No'}</td>
+                      <td className="text-ink-2">{leaveType.allowHalfDay ? 'Yes' : 'No'}</td>
+                      <td>
+                        {leaveType.isActive ? (
+                          <span className="inline-flex items-center rounded-full bg-success-bg px-2 py-0.5 text-xs font-medium text-success">
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-neutral px-2 py-0.5 text-xs font-medium text-muted">
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-right">
+                        <RowActions leaveType={leaveType} onEdit={openEdit} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          }
+          cards={leaveTypes.map((leaveType) => (
+            <div
+              key={leaveType.id}
+              className={`rounded-xl border border-border bg-panel p-4 ${!leaveType.isActive ? 'opacity-50' : ''}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-ink">{leaveType.name}</span>
+                  <span className="rounded bg-neutral px-1.5 py-0.5 text-xs font-medium text-neutral-ink">
+                    {leaveType.code}
+                  </span>
+                  {leaveType.isFloater && (
+                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-primary">
+                      Floater
+                    </span>
+                  )}
+                </div>
+                <RowActions leaveType={leaveType} onEdit={openEdit} />
+              </div>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                <span>{leaveType.annualCap} days/yr</span>
+                <span>{allocationLabel(leaveType)}</span>
+                <span>{leaveType.isPaid ? 'Paid' : 'Unpaid'}</span>
+                <span>{leaveType.allowHalfDay ? 'Half-day allowed' : 'No half-day'}</span>
+              </div>
+              <div className="mt-2">
+                {leaveType.isActive ? (
+                  <span className="inline-flex items-center rounded-full bg-success-bg px-2 py-0.5 text-xs font-medium text-success">
+                    Active
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-neutral px-2 py-0.5 text-xs font-medium text-muted">
+                    Inactive
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        />
       )}
 
       {isModalOpen && (

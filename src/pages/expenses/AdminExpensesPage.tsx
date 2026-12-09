@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { LoadingState } from '../../components/ui/Spinner'
 import { DecisionActions } from '../../components/ui/DecisionActions'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import {
@@ -45,6 +46,65 @@ function PendingAdminRow({ expenseRequest }: { expenseRequest: ExpenseRequest })
         />
       </td>
     </tr>
+  )
+}
+
+function PendingAdminCard({ expenseRequest }: { expenseRequest: ExpenseRequest }) {
+  const adminApproveExpense = useAdminApproveExpense()
+  const adminRejectExpense = useAdminRejectExpense()
+
+  return (
+    <div className="rounded-xl border border-border bg-panel p-4">
+      <p className="font-medium text-ink">{expenseRequest.employee.fullName}</p>
+      <Link to={`/expenses/${expenseRequest.id}`} className="mt-0.5 text-sm text-primary hover:underline">
+        {expenseRequest.title}
+      </Link>
+      <p className="mt-1 text-xs text-muted">
+        {formatExpenseDate(expenseRequest.expenseDate)} · {expenseRequest.expenseType.name}
+      </p>
+      <p className="mt-1 text-sm text-ink-2">
+        {formatMoney(expenseRequest.amount, expenseRequest.currency)}
+        {expenseRequest.currency !== 'INR' && <span className="text-muted"> ≈ {formatInr(expenseRequest.amountInInr)}</span>}
+      </p>
+      <div className="mt-3">
+        <DecisionActions
+          requestId={expenseRequest.id}
+          approveMutation={adminApproveExpense}
+          rejectMutation={adminRejectExpense}
+        />
+      </div>
+    </div>
+  )
+}
+
+function ApprovedCard({ expenseRequest }: { expenseRequest: ExpenseRequest }) {
+  const initiateExpensePayment = useInitiateExpensePayment()
+
+  return (
+    <div className="rounded-xl border border-border bg-panel p-4">
+      <p className="font-medium text-ink">{expenseRequest.employee.fullName}</p>
+      <Link to={`/expenses/${expenseRequest.id}`} className="mt-0.5 text-sm text-primary hover:underline">
+        {expenseRequest.title}
+      </Link>
+      <p className="mt-1 text-xs text-muted">
+        {formatExpenseDate(expenseRequest.expenseDate)} · {expenseRequest.expenseType.name}
+      </p>
+      <p className="mt-1 text-sm text-ink-2">{formatInr(expenseRequest.amountInInr)}</p>
+      <div className="mt-3">
+        <Button
+          fullWidth={false}
+          isLoading={initiateExpensePayment.isPending}
+          onClick={() => initiateExpensePayment.mutate(expenseRequest.id)}
+        >
+          Initiate payment
+        </Button>
+        {initiateExpensePayment.isError && (
+          <p className="mt-1 text-xs text-error">
+            {errorMessage(initiateExpensePayment.error, 'Could not initiate payment.')}
+          </p>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -91,7 +151,7 @@ function AdminExpenseTabs() {
 
   return (
     <div>
-      <div className="mb-6 flex gap-2 border-b border-border">
+      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-border">
         <button
           type="button"
           onClick={() => setTab('pending-admin')}
@@ -125,24 +185,33 @@ function AdminExpenseTabs() {
           <p className="mb-3 text-sm text-muted">
             Total: <span className="font-medium text-ink">{formatInr(sumInr(rows))}</span>
           </p>
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs text-muted">
-                <th className="py-2 font-medium">Employee</th>
-                <th className="py-2 font-medium">Title</th>
-                <th className="py-2 font-medium">Date</th>
-                <th className="py-2 font-medium">Type</th>
-                <th className="py-2 font-medium">Amount</th>
-                <th className="py-2 font-medium">INR equivalent</th>
-                <th className="py-2 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {tab === 'pending-admin'
-                ? rows.map((expenseRequest) => <PendingAdminRow key={expenseRequest.id} expenseRequest={expenseRequest} />)
-                : rows.map((expenseRequest) => <ApprovedRow key={expenseRequest.id} expenseRequest={expenseRequest} />)}
-            </tbody>
-          </table>
+          <ResponsiveTable
+            table={
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs text-muted">
+                    <th className="py-2 font-medium">Employee</th>
+                    <th className="py-2 font-medium">Title</th>
+                    <th className="py-2 font-medium">Date</th>
+                    <th className="py-2 font-medium">Type</th>
+                    <th className="py-2 font-medium">Amount</th>
+                    <th className="py-2 font-medium">INR equivalent</th>
+                    <th className="py-2 font-medium"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tab === 'pending-admin'
+                    ? rows.map((expenseRequest) => <PendingAdminRow key={expenseRequest.id} expenseRequest={expenseRequest} />)
+                    : rows.map((expenseRequest) => <ApprovedRow key={expenseRequest.id} expenseRequest={expenseRequest} />)}
+                </tbody>
+              </table>
+            }
+            cards={
+              tab === 'pending-admin'
+                ? rows.map((expenseRequest) => <PendingAdminCard key={expenseRequest.id} expenseRequest={expenseRequest} />)
+                : rows.map((expenseRequest) => <ApprovedCard key={expenseRequest.id} expenseRequest={expenseRequest} />)
+            }
+          />
         </div>
       )}
     </div>

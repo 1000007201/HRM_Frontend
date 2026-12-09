@@ -127,30 +127,34 @@ function HolidayList({ year, canManage }: { year: number; canManage: boolean }) 
               {monthHolidays.map((holiday) => (
                 <li
                   key={holiday.id}
-                  className="flex items-center gap-4 rounded-md border border-border bg-panel px-4 py-2"
+                  className="flex flex-col gap-1 rounded-md border border-border bg-panel px-4 py-2 sm:flex-row sm:items-center sm:gap-4"
                 >
-                  <span className="w-20 shrink-0 text-sm font-medium text-ink">
-                    {dayFormatter.format(new Date(holiday.date))}
-                  </span>
-                  <span className="w-24 shrink-0 text-sm text-muted">
-                    {weekdayFormatter.format(new Date(holiday.date))}
-                  </span>
-                  <span className="flex-1 text-sm text-ink-2">{holiday.name}</span>
-                  {holiday.isOptional && (
-                    <span className="shrink-0 rounded-full bg-neutral px-2 py-0.5 text-xs font-medium text-neutral-ink">
-                      Optional
+                  <div className="flex items-center gap-2 sm:contents">
+                    <span className="shrink-0 text-sm font-medium text-ink sm:w-20">
+                      {dayFormatter.format(new Date(holiday.date))}
                     </span>
-                  )}
-                  {canManage && (
-                    <Button
-                      variant="secondary"
-                      fullWidth={false}
-                      isLoading={deleteHoliday.isPending && deleteHoliday.variables === holiday.id}
-                      onClick={() => deleteHoliday.mutate(holiday.id)}
-                    >
-                      Delete
-                    </Button>
-                  )}
+                    <span className="shrink-0 text-sm text-muted sm:w-24">
+                      {weekdayFormatter.format(new Date(holiday.date))}
+                    </span>
+                  </div>
+                  <span className="flex-1 text-sm text-ink-2">{holiday.name}</span>
+                  <div className="flex items-center gap-2">
+                    {holiday.isOptional && (
+                      <span className="shrink-0 rounded-full bg-neutral px-2 py-0.5 text-xs font-medium text-neutral-ink">
+                        Optional
+                      </span>
+                    )}
+                    {canManage && (
+                      <Button
+                        variant="secondary"
+                        fullWidth={false}
+                        isLoading={deleteHoliday.isPending && deleteHoliday.variables === holiday.id}
+                        onClick={() => deleteHoliday.mutate(holiday.id)}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -170,7 +174,7 @@ export function HolidaysPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">Holiday calendar</h1>
         <div className="flex items-center gap-2">
           <label htmlFor="holidayYear" className="text-sm text-muted">

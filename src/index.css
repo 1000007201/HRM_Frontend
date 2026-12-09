@@ -72,8 +72,20 @@
 
 /* ── Base ────────────────────────────────────────────────────────────── */
 
+html {
+  min-height: 100dvh;
+}
+
 body {
   background-color: var(--color-canvas);
+}
+
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
 }
 
 input:-webkit-autofill,

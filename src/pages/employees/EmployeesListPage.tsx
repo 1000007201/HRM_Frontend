@@ -5,6 +5,7 @@ import { ChevronDown, MoreHorizontal, X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { FormSelect } from '../../components/ui/FormSelect'
 import { Modal } from '../../components/ui/Modal'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { ApiError, errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import { useCreateEmployee, useDepartments, useEmployees } from '../../features/employees/hooks'
@@ -218,7 +219,7 @@ function DepartmentMultiSelect({
       : `${selected.length} selected`
 
   return (
-    <div className="mb-4 w-48" ref={ref}>
+    <div className="mb-4" ref={ref}>
       <label className="mb-1 block text-sm font-medium text-ink-2">Department</label>
       <div className="relative">
         <button
@@ -390,7 +391,7 @@ export function EmployeesListPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">Employees</h1>
         {canManageEmployees && (
           <Button fullWidth={false} onClick={() => setIsAddOpen(true)}>
@@ -409,8 +410,8 @@ export function EmployeesListPage() {
         <p className="text-sm text-muted">No employees yet.</p>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap gap-4">
-            <div className="w-64">
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-wrap">
+            <div className="sm:col-span-2 lg:w-64">
               <label htmlFor="employeeSearch" className="mb-1 block text-sm font-medium text-ink-2">
                 Search
               </label>
@@ -427,7 +428,6 @@ export function EmployeesListPage() {
               id="roleFilter"
               label="Role"
               placeholder="Select"
-              className="w-40"
               value={roleFilter}
               onChange={(event) => setRoleFilter(event.target.value as EmployeeRole | '')}
             >
@@ -446,7 +446,6 @@ export function EmployeesListPage() {
               id="statusFilter"
               label="Status"
               placeholder="Select"
-              className="w-36"
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as 'active' | 'inactive' | '')}
             >
@@ -483,85 +482,115 @@ export function EmployeesListPage() {
           {filteredEmployees.length === 0 ? (
             <p className="text-sm text-muted">No employees match your search.</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full min-w-[960px] text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
-                <thead>
-                  <tr className="border-b border-border bg-neutral text-xs text-ink-2">
-                    <th className="font-medium">Employee</th>
-                    <th className="font-medium">Role</th>
-                    <th className="font-medium">Department</th>
-                    <th className="font-medium">Designation</th>
-                    <th className="font-medium">Reporting to</th>
-                    <th className="font-medium">Joined</th>
-                    <th className="font-medium">Status</th>
-                    <th className="font-medium">Portal access</th>
-                    <th className="w-10" />
-                  </tr>
-                </thead>
-                <tbody className="bg-panel">
-                  {filteredEmployees.map((employee) => (
-                    <tr
-                      key={employee.id}
-                      onClick={() => navigate(`/employees/${employee.id}`)}
-                      className="cursor-pointer border-b border-border last:border-0 hover:bg-row-hover"
+            <ResponsiveTable
+              table={
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table className="w-full min-w-[960px] text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
+                    <thead>
+                      <tr className="border-b border-border bg-neutral text-xs text-ink-2">
+                        <th className="font-medium">Employee</th>
+                        <th className="font-medium">Role</th>
+                        <th className="font-medium">Department</th>
+                        <th className="font-medium">Designation</th>
+                        <th className="font-medium">Reporting to</th>
+                        <th className="font-medium">Joined</th>
+                        <th className="font-medium">Status</th>
+                        <th className="font-medium">Portal access</th>
+                        <th className="w-10" />
+                      </tr>
+                    </thead>
+                    <tbody className="bg-panel">
+                      {filteredEmployees.map((employee) => (
+                        <tr
+                          key={employee.id}
+                          onClick={() => navigate(`/employees/${employee.id}`)}
+                          className="cursor-pointer border-b border-border last:border-0 hover:bg-row-hover"
+                        >
+                          <td>
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${avatarColorClass(employee.fullName)}`}
+                              >
+                                {getInitials(employee.fullName)}
+                              </span>
+                              <div className="min-w-0">
+                                <Link
+                                  to={`/employees/${employee.id}`}
+                                  className="block truncate font-medium text-ink hover:text-primary"
+                                  onClick={(event) => event.stopPropagation()}
+                                >
+                                  {employee.fullName}
+                                </Link>
+                                <p className="truncate text-xs text-muted">{employee.email}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td><RoleChip role={employee.role} /></td>
+                          <td className="text-ink-2">{employee.department?.name ?? '—'}</td>
+                          <td className="text-ink-2">{employee.designation ?? '—'}</td>
+                          <td>
+                            {employee.manager ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <MiniAvatar name={employee.manager.fullName} />
+                                <span className="text-ink-2">{employee.manager.fullName}</span>
+                              </span>
+                            ) : (
+                              <span className="text-muted">—</span>
+                            )}
+                          </td>
+                          <td>
+                            <div>
+                              <span className="text-ink-2">{formatCalendarDate(employee.joiningDate)}</span>
+                              {yearsSinceJoined(employee.joiningDate) && (
+                                <p className="text-xs text-muted">{yearsSinceJoined(employee.joiningDate)}</p>
+                              )}
+                            </div>
+                          </td>
+                          <td><EmployeeStatusBadge isActive={employee.isActive} /></td>
+                          <td><PortalAccessIndicator employee={employee} /></td>
+                          <td>
+                            <RowActionsMenu
+                              employee={employee}
+                              canManage={canManageEmployees}
+                              onInvite={(id) => inviteMutation.mutate(id)}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              }
+              cards={
+                filteredEmployees.map((employee) => (
+                  <Link
+                    key={employee.id}
+                    to={`/employees/${employee.id}`}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-panel p-3 transition-colors hover:bg-row-hover"
+                  >
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColorClass(employee.fullName)}`}
                     >
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${avatarColorClass(employee.fullName)}`}
-                          >
-                            {getInitials(employee.fullName)}
-                          </span>
-                          <div className="min-w-0">
-                            <Link
-                              to={`/employees/${employee.id}`}
-                              className="block truncate font-medium text-ink hover:text-primary"
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              {employee.fullName}
-                            </Link>
-                            <p className="truncate text-xs text-muted">{employee.email}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td><RoleChip role={employee.role} /></td>
-                      <td className="text-ink-2">{employee.department?.name ?? '—'}</td>
-                      <td className="text-ink-2">{employee.designation ?? '—'}</td>
-                      <td>
-                        {employee.manager ? (
-                          <span className="inline-flex items-center gap-1.5">
-                            <MiniAvatar name={employee.manager.fullName} />
-                            <span className="text-ink-2">{employee.manager.fullName}</span>
-                          </span>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
-                      <td>
-                        <div>
-                          <span className="text-ink-2">{formatCalendarDate(employee.joiningDate)}</span>
-                          {yearsSinceJoined(employee.joiningDate) && (
-                            <p className="text-xs text-muted">{yearsSinceJoined(employee.joiningDate)}</p>
-                          )}
-                        </div>
-                      </td>
-                      <td><EmployeeStatusBadge isActive={employee.isActive} /></td>
-                      <td><PortalAccessIndicator employee={employee} /></td>
-                      <td>
-                        <RowActionsMenu
-                          employee={employee}
-                          canManage={canManageEmployees}
-                          onInvite={(id) => inviteMutation.mutate(id)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      {getInitials(employee.fullName)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-ink">{employee.fullName}</p>
+                        <EmployeeStatusBadge isActive={employee.isActive} />
+                      </div>
+                      <p className="truncate text-xs text-muted">
+                        {employee.designation ?? 'No designation'}
+                        {employee.department && ` · ${employee.department.name}`}
+                      </p>
+                    </div>
+                    <RoleChip role={employee.role} />
+                  </Link>
+                ))
+              }
+            />
           )}
 
-          <div className="mt-4 flex items-center justify-between text-sm text-muted">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
             <span>
               Showing {rangeStart}–{rangeEnd} of {data.total}
             </span>

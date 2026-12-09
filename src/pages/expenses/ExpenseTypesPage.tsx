@@ -40,8 +40,8 @@ function AddExpenseTypeForm() {
       {serverError && (
         <p className="mb-3 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">{serverError}</p>
       )}
-      <div className="flex items-start gap-3">
-        <div className="w-64">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="w-full sm:w-64">
           <FormInput
             id="expenseTypeName"
             label="Name"

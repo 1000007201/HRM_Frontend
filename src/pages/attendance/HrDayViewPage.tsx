@@ -19,6 +19,7 @@ import {
 import { MARKABLE_ATTENDANCE_STATUSES, type AttendanceStatus, type OrgDayEntry } from '../../features/attendance/types'
 import { markAttendanceFormSchema, type MarkAttendanceFormValues } from '../../features/attendance/validation'
 import { LoadingState } from '../../components/ui/Spinner'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 
 type StatusFilter = AttendanceStatus | 'NOT_MARKED'
 
@@ -127,7 +128,7 @@ function SummaryBar({
   )
 }
 
-function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; dateKey: string; onDone: () => void }) {
+function MarkAttendanceFormContent({ entry, dateKey, onDone }: { entry: OrgDayEntry; dateKey: string; onDone: () => void }) {
   const markAttendance = useMarkAttendance()
   const [serverError, setServerError] = useState('')
 
@@ -158,60 +159,68 @@ function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; da
   }
 
   return (
+    <form onSubmit={handleSubmit(handleFormSubmit)}>
+      <p className="mb-2 text-sm font-medium text-ink">Mark / correct — {entry.employee.fullName}</p>
+      {serverError && (
+        <p className="mb-3 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">{serverError}</p>
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-start">
+        <FormSelect
+          id={`status-${entry.employee.id}`}
+          label="Status"
+          className="bg-panel"
+          disabled={isSubmitting}
+          errorMessage={errors.status?.message}
+          {...register('status')}
+        >
+          <option value="">Leave unchanged</option>
+          {MARKABLE_ATTENDANCE_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {ATTENDANCE_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </FormSelect>
+        <FormInput
+          id={`checkIn-${entry.employee.id}`}
+          label="Check in"
+          type="time"
+          className="bg-panel"
+          disabled={isSubmitting}
+          {...register('checkInTime')}
+        />
+        <FormInput
+          id={`checkOut-${entry.employee.id}`}
+          label="Check out"
+          type="time"
+          className="bg-panel"
+          disabled={isSubmitting}
+          {...register('checkOutTime')}
+        />
+        <FormInput
+          id={`note-${entry.employee.id}`}
+          label="Note (optional)"
+          className="bg-panel"
+          disabled={isSubmitting}
+          {...register('note')}
+        />
+        <div className="flex gap-2 sm:mt-6">
+          <Button type="submit" fullWidth={false} isLoading={isSubmitting}>
+            Save
+          </Button>
+          <Button type="button" variant="secondary" fullWidth={false} onClick={onDone}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    </form>
+  )
+}
+
+function MarkAttendanceForm({ entry, dateKey, onDone }: { entry: OrgDayEntry; dateKey: string; onDone: () => void }) {
+  return (
     <tr className="border-b border-border bg-canvas">
       <td colSpan={6} className="px-3 py-3">
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
-          <p className="mb-2 text-sm font-medium text-ink">Mark / correct — {entry.employee.fullName}</p>
-          {serverError && (
-            <p className="mb-3 rounded-md border border-error bg-error-bg px-3 py-2 text-sm text-error">{serverError}</p>
-          )}
-          <div className="flex flex-wrap items-start gap-3">
-            <FormSelect
-              id={`status-${entry.employee.id}`}
-              label="Status"
-              className="bg-panel"
-              disabled={isSubmitting}
-              errorMessage={errors.status?.message}
-              {...register('status')}
-            >
-              <option value="">Leave unchanged</option>
-              {MARKABLE_ATTENDANCE_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {ATTENDANCE_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </FormSelect>
-            <FormInput
-              id={`checkIn-${entry.employee.id}`}
-              label="Check in"
-              type="time"
-              className="bg-panel"
-              disabled={isSubmitting}
-              {...register('checkInTime')}
-            />
-            <FormInput
-              id={`checkOut-${entry.employee.id}`}
-              label="Check out"
-              type="time"
-              className="bg-panel"
-              disabled={isSubmitting}
-              {...register('checkOutTime')}
-            />
-            <FormInput
-              id={`note-${entry.employee.id}`}
-              label="Note (optional)"
-              className="bg-panel"
-              disabled={isSubmitting}
-              {...register('note')}
-            />
-            <Button type="submit" className="mt-6" fullWidth={false} isLoading={isSubmitting}>
-              Save
-            </Button>
-            <Button type="button" variant="secondary" className="mt-6" fullWidth={false} onClick={onDone}>
-              Cancel
-            </Button>
-          </div>
-        </form>
+        <MarkAttendanceFormContent entry={entry} dateKey={dateKey} onDone={onDone} />
       </td>
     </tr>
   )
@@ -306,8 +315,8 @@ export function HrDayViewPage() {
         <>
           <SummaryBar counts={summary} activeFilter={statusFilter} onToggle={setStatusFilter} />
 
-          <div className="mb-4 flex items-center gap-3">
-            <div className="relative max-w-xs flex-1">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1 sm:max-w-xs">
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 type="text"
@@ -334,61 +343,101 @@ export function HrDayViewPage() {
           {filteredEntries.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted">No employees match the current filters.</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
-                <thead>
-                  <tr className="border-b border-border bg-neutral text-xs text-ink-2">
-                    <th className="font-medium">Employee</th>
-                    <th className="font-medium">Status</th>
-                    <th className="font-medium">In</th>
-                    <th className="font-medium">Out</th>
-                    <th className="font-medium">Worked</th>
-                    <th className="w-10 font-medium" />
-                  </tr>
-                </thead>
-                <tbody className="bg-panel">
-                  {filteredEntries.map((entry) => (
-                    <Fragment key={entry.employee.id}>
-                      <tr className="group border-b border-border last:border-0 hover:bg-row-hover">
-                        <td>
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium ${avatarColorClass(entry.employee.fullName)}`}
-                            >
-                              {getInitials(entry.employee.fullName)}
-                            </span>
-                            <span className="font-medium text-ink">{entry.employee.fullName}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses(entry.day.status)}`}>
-                            {statusLabel(entry.day.status)}
-                          </span>
-                        </td>
-                        <td className="text-ink-2">{formatClockTime(entry.day.checkInAt)}</td>
-                        <td className="text-ink-2">{formatClockTime(entry.day.checkOutAt)}</td>
-                        <td className="text-ink-2">{formatWorkedMinutes(entry.day.workedMinutes)}</td>
-                        <td className="text-right">
-                          {markingEmployeeId !== entry.employee.id && (
-                            <button
-                              type="button"
-                              onClick={() => setMarkingEmployeeId(entry.employee.id)}
-                              className="rounded-md p-1 text-muted opacity-0 transition-opacity hover:bg-canvas hover:text-primary group-hover:opacity-100"
-                              aria-label={`Mark / correct ${entry.employee.fullName}`}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </button>
-                          )}
-                        </td>
+            <ResponsiveTable
+              table={
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
+                    <thead>
+                      <tr className="border-b border-border bg-neutral text-xs text-ink-2">
+                        <th className="font-medium">Employee</th>
+                        <th className="font-medium">Status</th>
+                        <th className="font-medium">In</th>
+                        <th className="font-medium">Out</th>
+                        <th className="font-medium">Worked</th>
+                        <th className="w-10 font-medium" />
                       </tr>
-                      {markingEmployeeId === entry.employee.id && (
-                        <MarkAttendanceForm entry={entry} dateKey={dateKey} onDone={() => setMarkingEmployeeId(null)} />
-                      )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody className="bg-panel">
+                      {filteredEntries.map((entry) => (
+                        <Fragment key={entry.employee.id}>
+                          <tr className="group border-b border-border last:border-0 hover:bg-row-hover">
+                            <td>
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium ${avatarColorClass(entry.employee.fullName)}`}
+                                >
+                                  {getInitials(entry.employee.fullName)}
+                                </span>
+                                <span className="font-medium text-ink">{entry.employee.fullName}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses(entry.day.status)}`}>
+                                {statusLabel(entry.day.status)}
+                              </span>
+                            </td>
+                            <td className="text-ink-2">{formatClockTime(entry.day.checkInAt)}</td>
+                            <td className="text-ink-2">{formatClockTime(entry.day.checkOutAt)}</td>
+                            <td className="text-ink-2">{formatWorkedMinutes(entry.day.workedMinutes)}</td>
+                            <td className="text-right">
+                              {markingEmployeeId !== entry.employee.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => setMarkingEmployeeId(entry.employee.id)}
+                                  className="rounded-md p-1 text-muted sm:opacity-0 sm:transition-opacity hover:bg-canvas hover:text-primary sm:group-hover:opacity-100"
+                                  aria-label={`Mark / correct ${entry.employee.fullName}`}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                          {markingEmployeeId === entry.employee.id && (
+                            <MarkAttendanceForm entry={entry} dateKey={dateKey} onDone={() => setMarkingEmployeeId(null)} />
+                          )}
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              }
+              cards={filteredEntries.map((entry) => (
+                <div key={entry.employee.id} className="rounded-xl border border-border bg-panel p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium ${avatarColorClass(entry.employee.fullName)}`}
+                      >
+                        {getInitials(entry.employee.fullName)}
+                      </span>
+                      <span className="font-medium text-ink">{entry.employee.fullName}</span>
+                    </div>
+                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses(entry.day.status)}`}>
+                      {statusLabel(entry.day.status)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                    <span>In: {formatClockTime(entry.day.checkInAt)}</span>
+                    <span>Out: {formatClockTime(entry.day.checkOutAt)}</span>
+                    <span>Worked: {formatWorkedMinutes(entry.day.workedMinutes)}</span>
+                  </div>
+                  {markingEmployeeId !== entry.employee.id && (
+                    <button
+                      type="button"
+                      onClick={() => setMarkingEmployeeId(entry.employee.id)}
+                      className="mt-2 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-row-hover"
+                    >
+                      Mark / correct
+                    </button>
+                  )}
+                  {markingEmployeeId === entry.employee.id && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <MarkAttendanceFormContent entry={entry} dateKey={dateKey} onDone={() => setMarkingEmployeeId(null)} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            />
           )}
 
           <p className="mt-3 text-xs text-muted">

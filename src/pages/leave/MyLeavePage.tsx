@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { FormInput } from '../../components/ui/FormInput'
 import { FormSelect } from '../../components/ui/FormSelect'
 import { Modal } from '../../components/ui/Modal'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { errorMessage } from '../../lib/apiClient'
 import { RequestStatusBadge } from '../../components/ui/RequestStatusBadge'
 import { LoadingState } from '../../components/ui/Spinner'
@@ -43,7 +44,7 @@ function BalanceCards() {
   if (data.balances.length === 0) return <p className="text-sm text-muted">No leave types configured yet.</p>
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
       {data.balances.map((balance) => {
         const available = parseFloat(balance.availableDays)
         return (
@@ -69,9 +70,9 @@ function RequestHistory() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <h2 className="text-sm font-medium text-ink">Request history</h2>
-        <div className="flex gap-1">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <h2 className="shrink-0 text-sm font-medium text-ink">Request history</h2>
+        <div className="flex gap-1 overflow-x-auto">
           <button
             type="button"
             onClick={() => setStatusFilter(undefined)}
@@ -106,48 +107,80 @@ function RequestHistory() {
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
-              <thead>
-                <tr className="border-b border-border bg-neutral text-xs text-ink-2">
-                  <th className="font-medium">Type</th>
-                  <th className="font-medium">Dates</th>
-                  <th className="font-medium">Working days</th>
-                  <th className="font-medium">Status</th>
-                  <th className="font-medium" />
-                </tr>
-              </thead>
-              <tbody className="bg-panel">
-                {data.leaveRequests.map((leaveRequest) => (
-                  <tr key={leaveRequest.id} className="border-b border-border last:border-0 hover:bg-row-hover">
-                    <td className="text-ink-2">{leaveRequest.leaveType.name}</td>
-                    <td className="text-ink-2">
-                      {formatDate(leaveRequest.startDate)}
-                      {leaveRequest.startDate !== leaveRequest.endDate &&
-                        ` – ${formatDate(leaveRequest.endDate)}`}
-                      {leaveRequest.isHalfDay && ' (half-day)'}
-                    </td>
-                    <td className="text-ink-2">{leaveRequest.workingDays}</td>
-                    <td>
-                      <RequestStatusBadge status={leaveRequest.status} />
-                    </td>
-                    <td className="text-right">
-                      {leaveRequest.status === 'PENDING' && (
-                        <Button
-                          variant="secondary"
-                          fullWidth={false}
-                          isLoading={cancelLeaveRequest.isPending && cancelLeaveRequest.variables === leaveRequest.id}
-                          onClick={() => cancelLeaveRequest.mutate(leaveRequest.id)}
-                        >
-                          Cancel
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            table={
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-left text-sm [&_td]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-2.5">
+                  <thead>
+                    <tr className="border-b border-border bg-neutral text-xs text-ink-2">
+                      <th className="font-medium">Type</th>
+                      <th className="font-medium">Dates</th>
+                      <th className="font-medium">Working days</th>
+                      <th className="font-medium">Status</th>
+                      <th className="font-medium" />
+                    </tr>
+                  </thead>
+                  <tbody className="bg-panel">
+                    {data.leaveRequests.map((leaveRequest) => (
+                      <tr key={leaveRequest.id} className="border-b border-border last:border-0 hover:bg-row-hover">
+                        <td className="text-ink-2">{leaveRequest.leaveType.name}</td>
+                        <td className="text-ink-2">
+                          {formatDate(leaveRequest.startDate)}
+                          {leaveRequest.startDate !== leaveRequest.endDate &&
+                            ` – ${formatDate(leaveRequest.endDate)}`}
+                          {leaveRequest.isHalfDay && ' (half-day)'}
+                        </td>
+                        <td className="text-ink-2">{leaveRequest.workingDays}</td>
+                        <td>
+                          <RequestStatusBadge status={leaveRequest.status} />
+                        </td>
+                        <td className="text-right">
+                          {leaveRequest.status === 'PENDING' && (
+                            <Button
+                              variant="secondary"
+                              fullWidth={false}
+                              isLoading={cancelLeaveRequest.isPending && cancelLeaveRequest.variables === leaveRequest.id}
+                              onClick={() => cancelLeaveRequest.mutate(leaveRequest.id)}
+                            >
+                              Cancel
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            }
+            cards={
+              data.leaveRequests.map((leaveRequest) => (
+                <div key={leaveRequest.id} className="rounded-xl border border-border bg-panel p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-sm font-medium text-ink">{leaveRequest.leaveType.name}</span>
+                    <RequestStatusBadge status={leaveRequest.status} />
+                  </div>
+                  <p className="text-xs text-ink-2">
+                    {formatDate(leaveRequest.startDate)}
+                    {leaveRequest.startDate !== leaveRequest.endDate && ` – ${formatDate(leaveRequest.endDate)}`}
+                    {leaveRequest.isHalfDay && ' (half-day)'}
+                    <span className="text-muted"> · {leaveRequest.workingDays} day{String(leaveRequest.workingDays) !== '1' ? 's' : ''}</span>
+                  </p>
+                  {leaveRequest.status === 'PENDING' && (
+                    <div className="mt-2">
+                      <Button
+                        variant="secondary"
+                        fullWidth={false}
+                        isLoading={cancelLeaveRequest.isPending && cancelLeaveRequest.variables === leaveRequest.id}
+                        onClick={() => cancelLeaveRequest.mutate(leaveRequest.id)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))
+            }
+          />
           {cancelLeaveRequest.isError && (
             <p className="mt-3 text-sm text-error">
               {errorMessage(cancelLeaveRequest.error, 'Could not cancel the request.')}
@@ -338,7 +371,7 @@ export function MyLeavePage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">My leave</h1>
         <Button fullWidth={false} onClick={() => { setSuccessMessage(''); setIsDrawerOpen(true) }}>
           Apply for leave

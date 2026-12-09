@@ -403,7 +403,7 @@ function MyLeaveBalances() {
       ) : !data || data.balances.length === 0 ? (
         <p className="text-sm text-muted">No leave types configured.</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
           {data.balances.map((balance) => {
             const available = parseFloat(balance.availableDays)
             return (

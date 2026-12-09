@@ -8,6 +8,7 @@ import { FormInput } from '../../components/ui/FormInput'
 import { FormSelect } from '../../components/ui/FormSelect'
 import { Modal } from '../../components/ui/Modal'
 import { LoadingState } from '../../components/ui/Spinner'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import { formatInr } from '../../features/expenses/display'
@@ -200,7 +201,7 @@ export function PayrollRunsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">Payroll runs</h1>
         <Button fullWidth={false} onClick={() => setIsCreateOpen(true)}>
           Run payroll
@@ -213,40 +214,65 @@ export function PayrollRunsPage() {
         <p className="text-sm text-muted">No payroll runs yet.</p>
       ) : (
         <>
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs text-muted">
-                <th className="py-2 font-medium">Period</th>
-                <th className="py-2 font-medium">Status</th>
-                <th className="py-2 font-medium">Employees</th>
-                <th className="py-2 font-medium">Total net</th>
-                <th className="py-2 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.payrollRuns.map((run) => (
-                <tr
-                  key={run.id}
-                  onClick={() => navigate(`/payroll/${run.id}`)}
-                  className={`cursor-pointer border-b border-border last:border-0 hover:bg-row-hover ${
-                    run.status === 'CANCELLED' ? 'opacity-50' : ''
-                  }`}
-                >
-                  <td className="py-2 text-ink-2">{formatPeriod(run.month, run.year)}</td>
-                  <td className="py-2">
-                    <PayrollRunStatusBadge status={run.status} />
-                  </td>
-                  <td className="py-2 text-ink-2">{run._count.payslips}</td>
-                  <td className="py-2 text-ink-2">{run.totalNet !== null ? formatInr(run.totalNet) : '—'}</td>
-                  <td className="py-2">
-                    <RunActions run={run} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ResponsiveTable
+            table={
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs text-muted">
+                    <th className="py-2 font-medium">Period</th>
+                    <th className="py-2 font-medium">Status</th>
+                    <th className="py-2 font-medium">Employees</th>
+                    <th className="py-2 font-medium">Total net</th>
+                    <th className="py-2 font-medium"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.payrollRuns.map((run) => (
+                    <tr
+                      key={run.id}
+                      onClick={() => navigate(`/payroll/${run.id}`)}
+                      className={`cursor-pointer border-b border-border last:border-0 hover:bg-row-hover ${
+                        run.status === 'CANCELLED' ? 'opacity-50' : ''
+                      }`}
+                    >
+                      <td className="py-2 text-ink-2">{formatPeriod(run.month, run.year)}</td>
+                      <td className="py-2">
+                        <PayrollRunStatusBadge status={run.status} />
+                      </td>
+                      <td className="py-2 text-ink-2">{run._count.payslips}</td>
+                      <td className="py-2 text-ink-2">{run.totalNet !== null ? formatInr(run.totalNet) : '—'}</td>
+                      <td className="py-2">
+                        <RunActions run={run} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            }
+            cards={data.payrollRuns.map((run) => (
+              <div
+                key={run.id}
+                onClick={() => navigate(`/payroll/${run.id}`)}
+                className={`cursor-pointer rounded-xl border border-border bg-panel p-4 ${
+                  run.status === 'CANCELLED' ? 'opacity-50' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-ink">{formatPeriod(run.month, run.year)}</span>
+                  <PayrollRunStatusBadge status={run.status} />
+                </div>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                  <span>{run._count.payslips} employees</span>
+                  <span>Net: {run.totalNet !== null ? formatInr(run.totalNet) : '—'}</span>
+                </div>
+                <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                  <RunActions run={run} />
+                </div>
+              </div>
+            ))}
+          />
 
-          <div className="mt-4 flex items-center justify-between text-sm text-muted">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
             <span>
               Page {data.page} of {totalPages} ({data.total} total)
             </span>

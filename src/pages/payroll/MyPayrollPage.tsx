@@ -21,7 +21,7 @@ export function MyPayrollPage() {
     <div className="max-w-3xl">
       <h1 className="mb-6 text-lg font-semibold text-ink">My payroll</h1>
 
-      <div className="mb-6 flex gap-2 border-b border-border">
+      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-border">
         {(['payslips', 'tax'] as const).map((tab) => (
           <button
             key={tab}

@@ -21,7 +21,7 @@ export function FormInput({ label, errorMessage, id, className, icon, rightEleme
         )}
         <input
           id={id}
-          className={`w-full rounded-md border px-3 py-1.5 text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 ${
+          className={`w-full rounded-md border px-3 py-2 text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 sm:py-1.5 ${
             icon ? 'pl-10' : ''
           } ${rightElement ? 'pr-10' : ''} ${
             errorMessage ? 'border-error' : 'border-border'

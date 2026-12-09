@@ -34,13 +34,13 @@ function AddDepartmentBar() {
 
   return (
     <div className="mb-6">
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="flex items-center gap-2">
-        <Plus className="h-4 w-4 shrink-0 text-muted" />
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-wrap items-center gap-2">
+        <Plus className="hidden h-4 w-4 shrink-0 text-muted sm:block" />
         <input
           placeholder="New department name"
           disabled={isSubmitting}
           {...register('name')}
-          className="w-64 rounded-md border border-border bg-panel px-3 py-1.5 text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="w-full rounded-md border border-border bg-panel px-3 py-1.5 text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-64"
         />
         <Button type="submit" fullWidth={false} isLoading={isSubmitting}>
           Add
@@ -160,7 +160,7 @@ function DepartmentCard({ department }: { department: Department }) {
       {cardError && <p className="mb-2 text-xs text-error">{cardError}</p>}
 
       {!isEditing && (
-        <div className="mt-auto flex items-center gap-1 border-t border-border pt-3 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="mt-auto flex items-center gap-1 border-t border-border pt-3 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           <button
             type="button"
             onClick={() => setIsEditing(true)}
@@ -221,7 +221,7 @@ export function DepartmentsPage() {
           {data.departments.length === 0 ? (
             <p className="text-sm text-muted">No departments yet. Add one above.</p>
           ) : (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
               {data.departments.map((department) => (
                 <DepartmentCard key={department.id} department={department} />
               ))}

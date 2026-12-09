@@ -314,17 +314,17 @@ function ProfileHeader({
 
   return (
     <>
-      <div className="rounded-xl border border-border bg-panel p-6">
+      <div className="rounded-xl border border-border bg-panel p-4 sm:p-6">
         {/* Top row: avatar + name + actions */}
-        <div className="flex items-start gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <div
-            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-semibold ${avatarColorClass(employee.fullName)}`}
+            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-lg font-semibold sm:h-16 sm:w-16 sm:text-xl ${avatarColorClass(employee.fullName)}`}
           >
             {getInitials(employee.fullName)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-ink">{employee.fullName}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-semibold text-ink sm:text-xl">{employee.fullName}</h1>
               <EmployeeStatusBadge isActive={employee.isActive} />
             </div>
             <p className="text-sm text-ink-2">
@@ -985,21 +985,23 @@ export function EmployeeDetailPage() {
       <ProfileHeader employee={employee} canManage={canManageEmployees} />
 
       {/* Tabs */}
-      <div className="mt-6 flex gap-1 border-b border-border">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-              activeTab === tab
-                ? 'border-primary text-primary'
-                : 'border-transparent text-ink-2 hover:text-ink'
-            }`}
-          >
-            {TAB_LABELS[tab]}
-          </button>
-        ))}
+      <div className="mt-6 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="flex gap-1 border-b border-border">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+                activeTab === tab
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-ink-2 hover:text-ink'
+              }`}
+            >
+              {TAB_LABELS[tab]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Content area: two columns on overview/documents, full-width on others */}

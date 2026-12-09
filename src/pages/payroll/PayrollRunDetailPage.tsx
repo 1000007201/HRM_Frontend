@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { LoadingState } from '../../components/ui/Spinner'
+import { ResponsiveTable } from '../../components/ui/ResponsiveTable'
 import { ApiError, errorMessage } from '../../lib/apiClient'
 import { useActiveMemberRole } from '../../lib/useActiveMemberRole'
 import { formatInr } from '../../features/expenses/display'
@@ -101,12 +102,12 @@ export function PayrollRunDetailPage() {
         ← Back to payroll runs
       </Link>
 
-      <div className="mb-6 flex items-start justify-between">
-        <div className="flex items-center gap-2">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-semibold text-ink">{formatPeriod(run.month, run.year)}</h1>
           <PayrollRunStatusBadge status={run.status} />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {run.status === 'DRAFT' && (
             <>
               <Button fullWidth={false} isLoading={processPayrollRun.isPending} onClick={() => runAction(() => processPayrollRun.mutateAsync(run.id))}>
@@ -183,7 +184,7 @@ export function PayrollRunDetailPage() {
         />
       </div>
 
-      <div className="mb-4 w-64">
+      <div className="mb-4 w-full sm:w-64">
         <label htmlFor="payslipSearch" className="mb-1 block text-sm font-medium text-ink-2">
           Search employee
         </label>
@@ -204,34 +205,53 @@ export function PayrollRunDetailPage() {
       ) : filteredPayslips.length === 0 ? (
         <p className="text-sm text-muted">No payslips match.</p>
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs text-muted">
-              <th className="py-2 font-medium">Employee</th>
-              <th className="py-2 font-medium">Gross</th>
-              <th className="py-2 font-medium">Deductions</th>
-              <th className="py-2 font-medium">Net pay</th>
-              <th className="py-2 font-medium">LOP days</th>
-              <th className="py-2 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredPayslips.map((payslip) => (
-              <tr key={payslip.id} className="border-b border-border last:border-0 hover:bg-row-hover">
-                <td className="py-2 text-ink-2">{payslip.employee.fullName}</td>
-                <td className="py-2 text-ink-2">{formatInr(payslip.grossEarnings)}</td>
-                <td className="py-2 text-ink-2">{formatInr(payslip.totalDeductions)}</td>
-                <td className="py-2 text-ink-2">{formatInr(payslip.netPay)}</td>
-                <td className="py-2 text-ink-2">{payslip.lopDays}</td>
-                <td className="py-2 text-right">
-                  <button type="button" onClick={() => setOpenPayslipId(payslip.id)} className="text-sm text-primary hover:underline">
-                    View
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ResponsiveTable
+          table={
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs text-muted">
+                  <th className="py-2 font-medium">Employee</th>
+                  <th className="py-2 font-medium">Gross</th>
+                  <th className="py-2 font-medium">Deductions</th>
+                  <th className="py-2 font-medium">Net pay</th>
+                  <th className="py-2 font-medium">LOP days</th>
+                  <th className="py-2 font-medium"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredPayslips.map((payslip) => (
+                  <tr key={payslip.id} className="border-b border-border last:border-0 hover:bg-row-hover">
+                    <td className="py-2 text-ink-2">{payslip.employee.fullName}</td>
+                    <td className="py-2 text-ink-2">{formatInr(payslip.grossEarnings)}</td>
+                    <td className="py-2 text-ink-2">{formatInr(payslip.totalDeductions)}</td>
+                    <td className="py-2 text-ink-2">{formatInr(payslip.netPay)}</td>
+                    <td className="py-2 text-ink-2">{payslip.lopDays}</td>
+                    <td className="py-2 text-right">
+                      <button type="button" onClick={() => setOpenPayslipId(payslip.id)} className="text-sm text-primary hover:underline">
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          }
+          cards={filteredPayslips.map((payslip) => (
+            <div
+              key={payslip.id}
+              onClick={() => setOpenPayslipId(payslip.id)}
+              className="cursor-pointer rounded-xl border border-border bg-panel p-4"
+            >
+              <p className="font-medium text-ink">{payslip.employee.fullName}</p>
+              <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted">
+                <span>Gross: {formatInr(payslip.grossEarnings)}</span>
+                <span>Deductions: {formatInr(payslip.totalDeductions)}</span>
+                <span className="font-medium text-ink-2">Net: {formatInr(payslip.netPay)}</span>
+                <span>LOP: {payslip.lopDays} days</span>
+              </div>
+            </div>
+          ))}
+        />
       )}
 
       {openPayslipId && <PayslipDetailModal runId={run.id} payslipId={openPayslipId} onClose={() => setOpenPayslipId(null)} />}
